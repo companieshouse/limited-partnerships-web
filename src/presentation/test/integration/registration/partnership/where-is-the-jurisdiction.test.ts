@@ -96,8 +96,7 @@ describe("Where is the jurisdiction page", () => {
           .post(URL)
           .send({
             pageType: RegistrationPageType.jurisdiction,
-            jurisdiction: Jurisdiction.ENGLAND_AND_WALES,
-            name_ending: nameEnding
+            jurisdiction: Jurisdiction.ENGLAND_AND_WALES
           });
 
         expect(res.status).toBe(302);
