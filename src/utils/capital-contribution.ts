@@ -6,7 +6,7 @@ type CapitalContribution = {
 
 // Extracts the ISO code from a currency label such as "Pound Sterling (GBP)".
 // Values without a bracketed code (e.g. an existing code "GBP") are returned unchanged.
-export const toCurrencyCode = (currency: string): string =>
+export const toCurrencyCode = (currency?: string): string | undefined =>
   currency?.match(/\(([A-Z]{3})\)/)?.[1] ?? currency;
 
 const isNumeric = (text: string): boolean => text.length > 0 && [...text].every((char) => char >= "0" && char <= "9");
@@ -66,7 +66,7 @@ export const hasCapitalContributionChanged = (
   appointment?: CapitalContribution
 ): boolean => {
   return (
-    toCurrencyCode(partner?.contribution_currency_type as string) !== toCurrencyCode(appointment?.contribution_currency_type as string) ||
+    toCurrencyCode(partner?.contribution_currency_type) !== toCurrencyCode(appointment?.contribution_currency_type) ||
     !haveSameValue(partner?.contribution_currency_value, appointment?.contribution_currency_value) ||
     !haveSameSubTypes(partner?.contribution_sub_types, appointment?.contribution_sub_types)
   );
