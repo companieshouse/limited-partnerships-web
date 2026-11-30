@@ -744,10 +744,8 @@ class PostTransitionPartnerController extends PartnerController {
   private setCapitalContributionChanges(limitedPartner: LimitedPartner, appointment: { partner: LimitedPartner; errors?: UIErrors; } | undefined, partnerUpdatedFieldsMap: Record<string, boolean>) {
     const appointmentPartner = appointment?.partner as LimitedPartner;
 
-    if (limitedPartner.data?.update_capital_contribution_required) {
-      if (hasCapitalContributionChanged(limitedPartner.data, appointmentPartner?.data)) {
-        partnerUpdatedFieldsMap.update_capital_contribution_required = true;
-      }
+    if (limitedPartner.data?.update_capital_contribution_required && hasCapitalContributionChanged(limitedPartner.data, appointmentPartner?.data)) {
+      partnerUpdatedFieldsMap.update_capital_contribution_required = true;
     }
   }
 }
