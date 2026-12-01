@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { CsrfError, InvalidAcspNumberError } from "@companieshouse/web-security-node";
 
-import { addLangToUrl, checkUserSignedIn, getLoggedInUserEmail, logger, selectLang } from "../utils";
+import { addLangToUrl, checkUserSignedIn, getLoggedInUserEmail, logger } from "../utils";
 import * as config from "../config/constants";
 import { NOT_ELIGIBLE_URL } from "../presentation/controller/global/url";
 import { PARTNERSHIP_TYPE_URL } from "../presentation/controller/registration/url";
@@ -78,9 +78,20 @@ const refreshTokenErrorHandler = (err: Error, req: Request, res: Response, next:
 
 const redirectToSignIn = (req: Request, res: Response) => {
   const signInUrl = `/signin?return_to=${encodeURIComponent(getSafeReturnToUrl(req.originalUrl))}`;
-  const lang = req.query.lang ? selectLang(req.query.lang) : undefined;
 
-  return res.redirect(addLangToUrl(signInUrl, lang));
+  return res.redirect(addLangToUrl(signInUrl, getSignInLang(req, res)));
+};
+
+// Use the language resolved by the localisation middleware (query param, falling back to the session),
+// but only when Welsh is enabled and the user has chosen a language
+const getSignInLang = (req: Request, res: Response): string | undefined => {
+  if (!res.locals?.languageEnabled) {
+    return undefined;
+  }
+
+  const chosenLang = req.query.lang ?? req.session?.data?.lang;
+
+  return chosenLang ? res.locals.lang : undefined;
 };
 
 // The sign in service redirects to return_to without validating it, so only allow

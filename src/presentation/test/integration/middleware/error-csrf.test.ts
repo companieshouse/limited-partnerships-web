@@ -153,6 +153,17 @@ describe("Error csrf", () => {
     expect(location.searchParams.get("return_to")).toEqual(url);
   });
 
+  it("Should not add a lang to the sign in page when Welsh is disabled", async () => {
+    const { checkUserSignedIn: actualCheckUserSignedIn } = jest.requireActual("../../../../utils/session");
+    mockCheckUserSignedIn.mockImplementation(actualCheckUserSignedIn);
+
+    const url = `${getUrl(EMAIL_URL)}?lang=cy`;
+    const response = await request(app).post(url).send({ email: "test@email.com" });
+
+    expect(response.status).toEqual(302);
+    expect(response.header.location).toEqual(`/signin?return_to=${encodeURIComponent(url)}`);
+  });
+
   it("Should render the CSRF error page when a journey page is submitted by a signed in user", async () => {
     mockCheckUserSignedIn.mockReturnValue(true);
 
