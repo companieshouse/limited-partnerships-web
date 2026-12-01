@@ -4,6 +4,7 @@ import ApiClient from "@companieshouse/api-sdk-node/dist/client";
 import { API_URL, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET, REFRESH_TOKEN_GRANT_TYPE } from "../../config/constants";
 import { logger } from "../../utils";
 import UIErrors from "../../domain/entities/UIErrors";
+import RefreshTokenError from "../../domain/entities/RefreshTokenError";
 import { Tokens } from "../../domain/types";
 
 export const makeApiCallWithRetry = async <T>(
@@ -45,7 +46,7 @@ const refreshToken = async (client: ApiClient, refresh_token: string): Promise<s
   const accessToken = refreshTokenData?.resource?.access_token;
 
   if (!accessToken) {
-    throw new Error(`Error on refresh token ${JSON.stringify(refreshTokenData)}`);
+    throw new RefreshTokenError(`Error on refresh token ${JSON.stringify(refreshTokenData)}`);
   }
 
   return accessToken;

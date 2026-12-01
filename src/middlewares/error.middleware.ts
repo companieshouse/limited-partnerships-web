@@ -1,10 +1,11 @@
 import { NextFunction, Request, Response } from "express";
 import { CsrfError, InvalidAcspNumberError } from "@companieshouse/web-security-node";
 
-import { addLangToUrl, getLoggedInUserEmail, logger } from "../utils";
+import { addLangToUrl, checkUserSignedIn, getLoggedInUserEmail, logger, selectLang } from "../utils";
 import * as config from "../config/constants";
 import { NOT_ELIGIBLE_URL } from "../presentation/controller/global/url";
 import { PARTNERSHIP_TYPE_URL } from "../presentation/controller/registration/url";
+import RefreshTokenError from "../domain/entities/RefreshTokenError";
 
 const pageNotFound = (req: Request, res: Response) => {
   const headerData = getHeaderData(req);
@@ -18,12 +19,18 @@ const pageNotFound = (req: Request, res: Response) => {
 /**
  * This handler catches any CSRF errors thrown within the application.
  * If it is not a CSRF, the error is passed to the next error handler.
- * If it is a CSRF error, it responds with a 403 forbidden status and renders the CSRF error.
+ * If the user is no longer signed in (e.g. the session has expired), they are redirected to sign in.
+ * Otherwise, it responds with a 403 forbidden status and renders the CSRF error.
  */
 const csrfErrorHandler = (err: CsrfError | Error, req: Request, res: Response, next: NextFunction) => {
   // Handle non-CSRF Errors immediately
   if (!(err instanceof CsrfError)) {
     return next(err);
+  }
+
+  if (!checkUserSignedIn(req.session)) {
+    logger.infoRequest(req, "CSRF error received for a user who is not signed in, redirecting to sign in page");
+    return redirectToSignIn(req, res);
   }
 
   const headerData = getHeaderData(req);
@@ -56,6 +63,27 @@ const invalidAcspNumberErrorHandler = (err: Error, req: Request, res: Response, 
 };
 
 /**
+ * This handler catches errors raised when the access token could not be refreshed,
+ * which happens when the user's session has expired. The user is redirected to sign in.
+ */
+const refreshTokenErrorHandler = (err: Error, req: Request, res: Response, next: NextFunction) => {
+  if (!(err instanceof RefreshTokenError)) {
+    return next(err);
+  }
+
+  logger.infoRequest(req, `Unable to refresh access token, redirecting to sign in page - ${err.message}`);
+
+  return redirectToSignIn(req, res);
+};
+
+const redirectToSignIn = (req: Request, res: Response) => {
+  const signInUrl = `/signin?return_to=${encodeURIComponent(req.originalUrl)}`;
+  const lang = req.query.lang ? selectLang(req.query.lang) : undefined;
+
+  return res.redirect(addLangToUrl(signInUrl, lang));
+};
+
+/**
  * This handler catches any other error thrown within the application.
  * Use this error handler by calling next(e) from within a controller
  * Always keep this as the last handler in the chain for it to work.
@@ -83,5 +111,11 @@ const getHeaderData = (req: Request) => {
   };
 };
 
-const errorHandler = [pageNotFound, csrfErrorHandler, invalidAcspNumberErrorHandler, globalErrorHandler];
+const errorHandler = [
+  pageNotFound,
+  csrfErrorHandler,
+  invalidAcspNumberErrorHandler,
+  refreshTokenErrorHandler,
+  globalErrorHandler
+];
 export { errorHandler, invalidAcspNumberErrorHandler, pageNotFound };

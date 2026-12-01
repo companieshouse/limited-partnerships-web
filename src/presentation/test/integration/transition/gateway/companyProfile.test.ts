@@ -68,5 +68,27 @@ describe("Company Profile", () => {
       expect(res.status).toBe(404);
       expect(res.text).toContain(enTranslationText.pageNotFound.title);
     });
+
+    it("should redirect to sign in when the access token cannot be refreshed", async () => {
+      mockCreateApiClient.mockReturnValue({
+        ...sdkMockNotFiled,
+        companyProfile: {
+          ...sdkMockNotFiled.companyProfile,
+          getCompanyProfile: () => ({
+            httpStatusCode: 401,
+            resource: null
+          })
+        },
+        refreshToken: {
+          ...sdkMockNotFiled.refreshToken,
+          refresh: () => ({})
+        }
+      });
+
+      const res = await request(appRealDependencies).get(URL);
+
+      expect(res.status).toBe(302);
+      expect(res.header.location).toEqual(`/signin?return_to=${encodeURIComponent(URL)}`);
+    });
   });
 });
