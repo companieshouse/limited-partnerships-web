@@ -77,10 +77,16 @@ const refreshTokenErrorHandler = (err: Error, req: Request, res: Response, next:
 };
 
 const redirectToSignIn = (req: Request, res: Response) => {
-  const signInUrl = `/signin?return_to=${encodeURIComponent(req.originalUrl)}`;
+  const signInUrl = `/signin?return_to=${encodeURIComponent(getSafeReturnToUrl(req.originalUrl))}`;
   const lang = req.query.lang ? selectLang(req.query.lang) : undefined;
 
   return res.redirect(addLangToUrl(signInUrl, lang));
+};
+
+// The sign in service redirects to return_to without validating it, so only allow
+// same-site paths: a single leading "/" (not "//" or "/\", which browsers treat as another host)
+const getSafeReturnToUrl = (url: string): string => {
+  return /^\/(?![/\\])/.test(url) ? url : config.CHS_URL;
 };
 
 /**
@@ -118,4 +124,4 @@ const errorHandler = [
   refreshTokenErrorHandler,
   globalErrorHandler
 ];
-export { errorHandler, invalidAcspNumberErrorHandler, pageNotFound };
+export { errorHandler, invalidAcspNumberErrorHandler, pageNotFound, refreshTokenErrorHandler };
