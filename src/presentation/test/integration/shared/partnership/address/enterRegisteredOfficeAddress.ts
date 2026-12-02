@@ -134,6 +134,25 @@ export const runEnterRegisteredOfficeAddressTests = (config: EnterRegisteredOffi
         expect(res.text).toContain(enTranslationText.govUk.error.title);
       });
 
+      it("should accept a postcode with leading and trailing spaces", async () => {
+        const limitedPartnership = new LimitedPartnershipBuilder()
+          .withJurisdiction(Jurisdiction.ENGLAND_AND_WALES)
+          .build();
+
+        appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+        const res = await request(app)
+          .post(URL)
+          .send({
+            pageType: AddressPageType.enterRegisteredOfficeAddress,
+            ...limitedPartnership.data?.registered_office_address,
+            postal_code: "  ST6 3LJ "
+          });
+
+        expect(res.status).toBe(302);
+        expect(res.text).toContain(`Redirecting to ${getUrl(config.redirectUrl)}`);
+      });
+
       it("should not return validation errors when address fields contain valid but non alpha-numeric characters", async () => {
         const limitedPartnership = new LimitedPartnershipBuilder()
           .withJurisdiction(Jurisdiction.ENGLAND_AND_WALES)
