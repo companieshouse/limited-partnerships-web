@@ -66,11 +66,11 @@ describe("trimBodyMiddleware", () => {
       Array.from({ length: levels }).reduce<unknown>((acc) => [acc], value);
     const unnest = (value: unknown, levels: number): unknown =>
       Array.from({ length: levels }).reduce<unknown>((acc) => (acc as unknown[])[0], value);
-    const req = { body: { shallow: nest(" a ", 5), deep: nest(" b ", 15) } } as Partial<Request>;
+    const req = { body: { shallow: nest(" a ", 9), deep: nest(" b ", 10) } } as Partial<Request>;
 
     trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
 
-    expect(unnest(req.body.shallow, 5)).toEqual("a");
-    expect(unnest(req.body.deep, 15)).toEqual(" b ");
+    expect(unnest(req.body.shallow, 9)).toEqual("a");
+    expect(unnest(req.body.deep, 10)).toEqual(" b ");
   });
 });
