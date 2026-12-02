@@ -137,6 +137,9 @@ class LimitedPartnershipController extends PartnershipController {
 
   private sortPscByType(personsWithSignificantControl: PersonWithSignificantControl[]): PersonWithSignificantControl[] {
     // Group into three arrays (preserves original order within each group)
+    const protectedIndividuals = personsWithSignificantControl.filter(
+      (p) => p?.data?.type === PersonWithSignificantControlType.PROTECTED_INDIVIDUAL_PERSON
+    );
     const individuals = personsWithSignificantControl.filter(
       (p) => p?.data?.type === PersonWithSignificantControlType.INDIVIDUAL_PERSON
     );
@@ -147,7 +150,7 @@ class LimitedPartnershipController extends PartnershipController {
       (p) => p?.data?.type === PersonWithSignificantControlType.OTHER_REGISTRABLE_PERSON
     );
 
-    return [...individuals, ...legalEntities, ...otherRegistrables];
+    return [...protectedIndividuals, ...individuals, ...legalEntities, ...otherRegistrables];
   }
 
   private async renderCheckYourAnswersWithLawfulPurposeError(request: Request, response: Response) {
@@ -364,20 +367,34 @@ class LimitedPartnershipController extends PartnershipController {
         const pageType = super.extractPageTypeOrThrowError(request, RegistrationPageType);
         const pageRouting = super.getRouting(registrationsRouting, pageType, request);
 
+        let limitedPartnership: LimitedPartnership = {};
+        if (pageType === RegistrationPageType.jurisdiction) {
+          limitedPartnership = await this.limitedPartnershipService.getLimitedPartnership(
+            tokens,
+            ids.transactionId,
+            ids.submissionId
+          );
+        }
+
         const result = await this.limitedPartnershipService.sendPageData(
           tokens,
           ids.transactionId,
           ids.submissionId,
           pageType,
-          request.body
+          {
+            ...request.body,
+            limitedPartnership
+          }
         );
 
         if (result?.errors) {
-          const limitedPartnership: LimitedPartnership = await this.limitedPartnershipService.getLimitedPartnership(
-            tokens,
-            ids.transactionId,
-            ids.submissionId
-          );
+          if (!limitedPartnership) {
+            limitedPartnership = await this.limitedPartnershipService.getLimitedPartnership(
+              tokens,
+              ids.transactionId,
+              ids.submissionId
+            );
+          }
 
           response.render(
             super.templateName(pageRouting.currentUrl),

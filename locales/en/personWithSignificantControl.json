@@ -9,6 +9,25 @@
             "bullet3": "an international organisation whose members include two or more countries or territories (or their governments)",
             "bullet4": "a local authority or local government body in the UK or elsewhere"
         },
+        "secureIndividualPscInformation": {
+            "title": "What having personal information protected means",
+            "line1": "PSCs can apply to protect their details if they are at serious risk of violence or intimidation because of the limited partnership's activities",
+            "line2": "They do not need to apply if they only want to protect their address from credit reference agencies, as we do not share this information",
+            "line3": "To apply for protection, the PSC needs to:",
+            "bullet1": "submit a protection application and their PSC details by post",
+            "bullet2": "include evidence that they are eligible to have their details protected",
+            "bullet3": "pay a £100 fee",
+            "moreInformation": "For more information, ",
+            "linkText": "read the guidance on applying to protect your details (opens in a new tab)",
+            "linkUrl": "https://www.gov.uk/guidance/applying-to-protect-your-personal-information-on-the-companies-house-register"
+        },
+        "doesIndividualPscRequireProtection": {
+            "title": "Does this PSC need their details protected on the Companies Houser register?",
+            "hint": "This is for PSCs who are at serious risk, and need all of their personal information to be protected from appearing on the public register.",
+            "optionYes": "Yes, this PSC is at serious risk and needs their details protected",
+            "optionNo": "No",
+            "errorMessage": "Tell us if the PSC needs their details protected on the Companies House register"
+        },
         "tellUsAboutPscPage": {
             "title": "Tell us about people with significant control (PSCs)",
             "whatWeAsk": "We'll ask you if the partnership will have any PSCs on registration. If it will, you need to tell us about them.",
@@ -122,7 +141,21 @@
                     "mx": "MX",
                     "other": "OTHER"
                 }
-
+            },
+            "addProtectedIndividualPersonConfirm": {
+                "title": "The PSC needs to apply for protection before you can continue",
+                "needToSubmit": "The PSC needs to submit an application for protection and provide their PSC details using paper forms.",
+                "shouldWait": "You should wait for them to do this before you continue, otherwise this registration may be rejected.",
+                "whatYouNeedToDoNext": "What you need to do next",
+                "tellLimitedPartnership": "Tell the limited partnership that the PSC needs to",
+                "applyForProtection": "apply for protection (opens in new tab)",
+                "beforeThisRegistration": "before this registration is submitted.",
+                "provideLimitedPartnershipNameBefore": "In their protection application, they must provide the limited partnership name as:",
+                "provideLimitedPartnershipNameAfter": "If the name in their application does not match this registration, we'll ask them to resubmit it.",
+                "confirmationOfReceipt": "Wait until the PSC has received a consideration letter from us, which confirms we have their application. Then you can submit this registration. You don't need to wait for the protection application to be accepted.",
+                "confirmWarning": "You should only submit this registration after the PSC has received a consideration letter from Companies House.",
+                "submitButton": "The PSC has applied for protection",
+                "cancelLink": "I don't want to add a protected PSC"
             }
         },
         "whichTypeOfNatureOfControlPage": {
@@ -213,12 +246,18 @@
             }
         },
         "removePscPage": {
-            "title": "Are you sure you want to remove"
+            "title": "Are you sure you want to remove",
+            "protectedPerson": "the protected person"
         },
         "reviewPage": {
             "title": "Review the people with significant control (PSCs) for this partnership",
             "personsAdded": "PSC's you have added so far:",
             "individualPerson": "Individual person",
+            "protectedIndividualPerson": {
+                "name": "Individual person",
+                "description": "Protected person",
+                "descriptionHint": "This PSC needs to submit their application for protection before you submit this registration"
+            },
             "relevantLegalEntity": "Relevant legal entity (RLE)",
             "otherRegistrablePerson": "Other registrable person (ORP)",
             "addAnotherPersonWithSignificantControl": {

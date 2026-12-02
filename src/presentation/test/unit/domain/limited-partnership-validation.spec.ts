@@ -198,6 +198,30 @@ describe("Limited Partnership Validation", () => {
         ]
       });
     });
+
+    it("should return an error if the jurisdiction cannot be used with a Welsh name ending", () => {
+      const limitedPartnershipValidator = new LimitedPartnershipValidator().set(
+        { pageType: RegistrationPageType.jurisdiction,
+          jurisdiction: Jurisdiction.NORTHERN_IRELAND,
+          limitedPartnership: { data: { name_ending: NameEndingType.PARTNERIAETH_CYFYNGEDIG } }
+        },
+        enTranslationText
+      );
+      const errors = limitedPartnershipValidator.runValidation();
+
+      expect(errors.hasErrors()).toBe(true);
+      expect(errors.getErrors()).toEqual({
+        jurisdiction: {
+          text: enTranslationText.errorMessages.limitedPartnership.jurisdiction.welshNameEnding
+        },
+        errorList: [
+          {
+            href: "#jurisdiction",
+            text: enTranslationText.errorMessages.limitedPartnership.jurisdiction.welshNameEnding
+          }
+        ]
+      });
+    });
   });
 
   describe("Term validation", () => {

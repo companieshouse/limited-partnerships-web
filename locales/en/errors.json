@@ -9,7 +9,8 @@
             "noComma": "Value must not include a comma",
             "atLeastOneType": "Select at least one type of contribution",
             "currencyRequired": "Select the currency of the capital contribution",
-            "invalidCurrency": "The currency you've entered cannot be found. You must select a currency from the list"
+            "invalidCurrency": "The currency you've entered cannot be found. You must select a currency from the list",
+            "notChanged": "The capital contribution details have not been changed. Update the details or go back and select that you do not want to make changes."
         },
 
         "choosePartnerType":{
@@ -114,7 +115,8 @@
                 "nameEndingRequired": "Select the name ending to go on the public record"
             },
             "jurisdiction": {
-                "required": "Select the jurisdiction"
+                "required": "Select the jurisdiction",
+                "welshNameEnding": "Northern Ireland partnerships cannot use a Welsh name ending. Change the name ending or select a different jurisdiction."
             },
             "term": {
                 "termRequired": "Select the term of the partnership"
@@ -223,7 +225,8 @@
              },
             "removePartner":{
                 "selectRemoveChoice": "Select if you are sure you want to remove this partner."
-             }
+             },
+             "updateCapitalContributionRequired": "Select whether you need to update this partner's capital contributions"
         },
 
         "personWithSignificantControl": {

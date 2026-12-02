@@ -14,14 +14,24 @@ import UIErrors from "../../domain/entities/UIErrors";
 import { extractAPIErrors } from "./utils";
 import { CompanyOfficer } from "@companieshouse/api-sdk-node/dist/services/company-officers/types";
 import { Tokens } from "../../domain/types";
+import { formatContributionCurrencyValue } from "../../utils/capital-contribution";
 
 export type DataIncludingPartners = {
   data: LimitedPartnership["data"] & {
     registration_date?: string;
     partners?: CompanyOfficer[];
     limitedPartners?: CompanyOfficer[];
+    company_status?: string;
   };
 };
+
+const LIMITED_PARTNERSHIP_COMPANY_TYPE = "limited-partnership";
+
+export enum LimitedPartnershipCheckResult {
+  LIMITED_PARTNERSHIP = "LIMITED_PARTNERSHIP",
+  NOT_LIMITED_PARTNERSHIP = "NOT_LIMITED_PARTNERSHIP",
+  NOT_FOUND = "NOT_FOUND"
+}
 
 class CompanyService {
   constructor(private readonly companyGateway: ICompanyGateway) {}
@@ -44,10 +54,6 @@ class CompanyService {
     if (companyProfile.companyName) {
       const partners = await this.getPartners(errors, opt, company_number);
 
-      const roa = companyProfile.registeredOfficeAddress;
-      const ppob = companyProfile.serviceAddress;
-      const registrationDate = companyProfile.dateOfCreation;
-
       limitedPartnership = {
         data: {
           partnership_name: companyProfile.companyName,
@@ -55,10 +61,11 @@ class CompanyService {
           partnership_type: this.calculatePartnershipType(companyProfile),
           jurisdiction: companyProfile.jurisdiction as Jurisdiction,
           term: this.mapPartnershipTerm(companyProfile),
-          registered_office_address: this.mapAddress(roa),
-          principal_place_of_business_address: this.mapAddress(ppob),
+          registered_office_address: this.mapAddress(companyProfile.registeredOfficeAddress),
+          principal_place_of_business_address: this.mapAddress(companyProfile.serviceAddress),
           ...partners,
-          registration_date: registrationDate
+          registration_date: companyProfile.dateOfCreation,
+          company_status: companyProfile.companyStatus
         }
       };
     }
@@ -101,6 +108,20 @@ class CompanyService {
         partner = this.buildLegalEntityPartner(partner, companyAppointment);
       }
 
+      // capital contribution
+      if (companyAppointment.officerRole?.includes("limited-partner")) {
+        partner = {
+          ...partner,
+          data: {
+            ...partner.data,
+            contribution_currency_type: companyAppointment?.contributionCurrencyType ?? "",
+            contribution_currency_value: formatContributionCurrencyValue(companyAppointment?.contributionCurrencyValue),
+            contribution_sub_types:
+              companyAppointment?.contributionSubTypes?.map((item) => item.subType.toUpperCase().replace(/-/g, "_")) ?? []
+          }
+        };
+      }
+
       return { partner };
     } catch (errors: any) {
       const { isValidationErrors } = extractAPIErrors(errors);
@@ -116,6 +137,18 @@ class CompanyService {
         errors
       };
     }
+  }
+
+  public async checkIsLimitedPartnership(opt: Tokens, company_number: string): Promise<LimitedPartnershipCheckResult> {
+    const { companyProfile } = await this.getCompanyProfile(opt, company_number);
+
+    if (!companyProfile.type) {
+      return LimitedPartnershipCheckResult.NOT_FOUND;
+    }
+
+    return companyProfile.type === LIMITED_PARTNERSHIP_COMPANY_TYPE
+      ? LimitedPartnershipCheckResult.LIMITED_PARTNERSHIP
+      : LimitedPartnershipCheckResult.NOT_LIMITED_PARTNERSHIP;
   }
 
   public async getCompanyIncorporationDate(opt: Tokens, company_number: string): Promise<string> {
