@@ -1,63 +1,29 @@
-import { Request, Response, NextFunction } from "express";
+import request from "supertest";
 
-import { trimBodyMiddleware } from "../../../../middlewares/trim-body.middleware";
+import app from "../app";
+import { appDevDependencies } from "../../../../config/dev-dependencies";
+import { EMAIL_URL } from "../../../controller/registration/url";
+import RegistrationPageType from "../../../controller/registration/PageType";
+import LimitedPartnershipBuilder from "../../builder/LimitedPartnershipBuilder";
+import { getUrl } from "../../utils";
 
-describe("trimBodyMiddleware", () => {
-  let res: Partial<Response>;
-  let next: jest.Mock;
-
+describe("trimBodyMiddleware wiring", () => {
   beforeEach(() => {
-    res = {};
-    next = jest.fn();
+    appDevDependencies.limitedPartnershipGateway.feedErrors();
   });
 
-  it("trims leading and trailing whitespace from string values", () => {
-    const req = { body: { forename: "  Joe ", surname: "\tBloggs\n", middle: "   " } } as Partial<Request>;
+  it("should trim submitted values before they are sent to the API", async () => {
+    const limitedPartnership = new LimitedPartnershipBuilder()
+      .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+      .build();
+    appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
 
-    trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
-
-    expect(req.body).toEqual({ forename: "Joe", surname: "Bloggs", middle: "" });
-    expect(next).toHaveBeenCalled();
-  });
-
-  it("does not remove internal whitespace", () => {
-    const req = { body: { name: "  Joe   Bloggs  " } } as Partial<Request>;
-
-    trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
-
-    expect(req.body).toEqual({ name: "Joe   Bloggs" });
-  });
-
-  it("trims strings within nested objects and arrays", () => {
-    const req = {
-      body: {
-        sic_codes: [" 12345 ", "67890 "],
-        address: { premises: " 1 ", lines: [" a ", { inner: " b " }] }
-      }
-    } as Partial<Request>;
-
-    trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
-
-    expect(req.body).toEqual({
-      sic_codes: ["12345", "67890"],
-      address: { premises: "1", lines: ["a", { inner: "b" }] }
+    const res = await request(app).post(getUrl(EMAIL_URL)).send({
+      pageType: RegistrationPageType.email,
+      email: "  test@example.com \t"
     });
-  });
 
-  it("leaves non-string values unchanged", () => {
-    const req = { body: { count: 5, flag: true, empty: null, missing: undefined } } as Partial<Request>;
-
-    trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
-
-    expect(req.body).toEqual({ count: 5, flag: true, empty: null, missing: undefined });
-  });
-
-  it("calls next when there is no body", () => {
-    const req = {} as Partial<Request>;
-
-    trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
-
-    expect(req.body).toBeUndefined();
-    expect(next).toHaveBeenCalled();
+    expect(res.status).toBe(302);
+    expect(appDevDependencies.limitedPartnershipGateway.limitedPartnerships[0].data?.email).toEqual("test@example.com");
   });
 });

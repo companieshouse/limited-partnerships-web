@@ -1,14 +1,20 @@
 import { NextFunction, Request, Response } from "express";
 
-const trimValues = (value: unknown): unknown => {
+// Guards against stack overflow from maliciously deeply nested request bodies
+const MAX_DEPTH = 10;
+
+const trimValues = (value: unknown, depth = 0): unknown => {
+  if (depth > MAX_DEPTH) {
+    return value;
+  }
   if (typeof value === "string") {
     return value.trim();
   }
   if (Array.isArray(value)) {
-    return value.map(trimValues);
+    return value.map((val) => trimValues(val, depth + 1));
   }
   if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, val]) => [key, trimValues(val)]));
+    return Object.fromEntries(Object.entries(value).map(([key, val]) => [key, trimValues(val, depth + 1)]));
   }
   return value;
 };
