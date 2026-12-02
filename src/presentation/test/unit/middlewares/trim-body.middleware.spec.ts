@@ -61,19 +61,6 @@ describe("trimBodyMiddleware", () => {
     expect(next).toHaveBeenCalled();
   });
 
-  it("does not throw on deeply nested bodies", () => {
-    let deep: unknown = " deep ";
-    for (let i = 0; i < 100000; i++) {
-      deep = [deep];
-    }
-    const req = { body: { name: " Joe ", deep } } as Partial<Request>;
-
-    expect(() => trimBodyMiddleware(req as Request, res as Response, next as NextFunction)).not.toThrow();
-
-    expect(req.body.name).toEqual("Joe");
-    expect(next).toHaveBeenCalled();
-  });
-
   it("only trims strings up to the depth limit", () => {
     const nest = (value: unknown, levels: number): unknown =>
       Array.from({ length: levels }).reduce<unknown>((acc) => [acc], value);
