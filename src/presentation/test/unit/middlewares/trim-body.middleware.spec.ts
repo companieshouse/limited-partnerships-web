@@ -62,10 +62,22 @@ describe("trimBodyMiddleware", () => {
   });
 
   it("only trims strings up to the depth limit", () => {
-    const nest = (value: unknown, levels: number): unknown =>
-      Array.from({ length: levels }).reduce<unknown>((acc) => [acc], value);
-    const unnest = (value: unknown, levels: number): unknown =>
-      Array.from({ length: levels }).reduce<unknown>((acc) => (acc as unknown[])[0], value);
+    // Wraps value in the given number of arrays, e.g. nest(" a ", 3) => [[[" a "]]]
+    const nest = (value: unknown, levels: number): unknown => {
+      let result = value;
+      for (let i = 0; i < levels; i++) {
+        result = [result];
+      }
+      return result;
+    };
+    // Reverses nest by taking the first element once per level, e.g. unnest([[[" a "]]], 3) => " a "
+    const unnest = (value: unknown, levels: number): unknown => {
+      let result = value;
+      for (let i = 0; i < levels; i++) {
+        result = (result as unknown[])[0];
+      }
+      return result;
+    };
     const req = { body: { shallow: nest(" a ", 9), deep: nest(" b ", 10) } } as Partial<Request>;
 
     trimBodyMiddleware(req as Request, res as Response, next as NextFunction);
