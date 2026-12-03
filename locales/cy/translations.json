@@ -95,7 +95,7 @@
             "notOnRegister": "WELSH - Not entered on a register",
             "protectedPersonName": "WELSH - Protected person",
             "protectedPersonDescription": "WELSH - Protected person",
-            "protectedPersonDescriptionHint": "WELSH - The secure form needs to be accepted before you can submit this registration.",
+            "protectedPersonDescriptionHint": "WELSH - Before you submit this registration, the PSC must have had confirmation that we've received their protection application.",
             "natureOfControl": {
                 "title": "WELSH - Nature of control",
                 "individual": {

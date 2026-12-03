@@ -95,7 +95,7 @@
             "notOnRegister": "Not entered on a register",
             "protectedPersonName": "Protected person",
             "protectedPersonDescription": "Protected person",
-            "protectedPersonDescriptionHint": "The secure form needs to be accepted before you can submit this registration.",
+            "protectedPersonDescriptionHint": "Before you submit this registration, the PSC must have had confirmation that we've received their protection application.",
             "natureOfControl": {
                 "title": "Nature of control",
                 "individual": {
