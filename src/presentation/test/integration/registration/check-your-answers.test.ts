@@ -154,6 +154,34 @@ describe("Check Your Answers Page", () => {
     });
 
     it.each([
+      [PartnershipType.LP, false],
+      [PartnershipType.PFLP, false],
+      [PartnershipType.SLP, true],
+      [PartnershipType.SPFLP, true]
+    ])("should load the check your answers page with correct warning text for %s partnerships", async (partnershipType: PartnershipType, isScottish: boolean) => {
+      const limitedPartnership = new LimitedPartnershipBuilder().withPartnershipType(partnershipType).build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+      const res = await request(app).get(URL);
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.registration.warning));
+      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.information);
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.registration.email));
+      if (isScottish) {
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.dob);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.ura);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.dob);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.ura);
+      } else {
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.dob);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.ura);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.dob);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.ura);
+      }
+      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.leave);
+    });
+
+    it.each([
       [URL + "?lang=en", "/limited-partnerships/sign-out?lang=en"],
       [URL + "?lang=cy", "/limited-partnerships/sign-out?lang=cy"],
       [URL, "/limited-partnerships/sign-out"]
@@ -354,7 +382,7 @@ describe("Check Your Answers Page", () => {
     expect(res.text).toContain(translationText.nationalities.british);
     expect(res.text).toContain(countriesText.countries.unitedStates);
 
-    expect(res.text).toContain(toEscapedHtml(translationText.checkYourAnswersPage.warningMessage.warning));
+    expect(res.text).toContain(toEscapedHtml(translationText.checkYourAnswersPage.warningMessage.registration.warning));
     expect(res.text).not.toContain(translationText.checkYourAnswersPage.printPage);
   });
 
