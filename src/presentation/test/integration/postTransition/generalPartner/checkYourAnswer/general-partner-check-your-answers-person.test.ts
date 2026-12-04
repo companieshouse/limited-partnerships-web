@@ -51,7 +51,7 @@ describe("General Partner Check Your Answers Page", () => {
     expect(res.text).toContain(translationText.print.buttonText);
     expect(res.text).toContain(translationText.print.buttonTextNoJs);
     expect(res.text).toContain(translationText.nationalities.welsh);
-    testTranslations(res.text, translationText.checkYourAnswersPage.warningMessage, ["scottishPartnership", "leave"]);
+    testTranslations(res.text, translationText.checkYourAnswersPage.warningMessage, ["scottishRegistration", "registration"]);
     if (lang === "cy") {
       expect(res.text).toContain("WELSH -");
     } else {

@@ -26,16 +26,23 @@
         "confirm" : "WELSH - Confirm this statement",
         "futureLawful" : "WELSH - I confirm that the intended future activities of the limited partnership are lawful.",
         "warningMessage": {
-            "warning": "WELSH - This is the last time you'll be able to view sensitive information about the partnership and its people. We won't show it again in any of our services.",
-            "information": "WELSH - Sensitive information in this filing includes:",
-            "email": "WELSH - the partnership's registered email address",
-            "dob": "WELSH - full dates of birth for partners that are people",
-            "ura": "WELSH - residential addresses for partners that are people",
-            "scottishPartnership": {
+            "warning": "WELSH - This is the last time you'll be able to view sensitive information about the partnership and its partners. To keep a record of this information, print or save the details on this page before you submit.",
+            "information": "WELSH - Sensitive information includes the:",
+            "email": "WELSH - partnership's registered email address",
+            "dob": "WELSH - full dates of birth of any partners who are people",
+            "ura": "WELSH - usual residential addresses of any partners who are people",
+            "registration": {
+                "warning": "WELSH - This is the last time you'll be able to view sensitive information about the partnership and its partners. To keep a record of this information, print or save the details on this page before you submit.",
+                "information": "WELSH - Sensitive information in this filing includes:",
+                "email": "WELSH - the partnership's registered email address",
+                "dob": "WELSH - full dates of birth for partners that are people",
+                "ura": "WELSH - residential addresses for partners that are people",
+                "leave": "WELSH - If you leave this service now, you can continue with your saved filing when you return."
+            },
+            "scottishRegistration": {
                 "dob": "WELSH - full dates of birth for partners and PSCs that are people",
                 "ura": "WELSH - residential addresses for partners and PSCs that are people"
-            },
-            "leave": "WELSH - If you leave this service now, you can continue with your saved filing when you return."
+            }
         },
         "notSupplied": "WELSH - Not supplied",
         "printPage": "WELSH - Print or save this page for your records.",

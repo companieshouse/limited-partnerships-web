@@ -164,21 +164,21 @@ describe("Check Your Answers Page", () => {
       const res = await request(app).get(URL);
 
       expect(res.status).toBe(200);
-      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.warning));
-      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.information);
-      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.email));
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.registration.warning));
+      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.information);
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.registration.email));
       if (isScottish) {
-        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.dob);
-        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.ura);
-        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.dob);
-        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.ura);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.dob);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.ura);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.dob);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.ura);
       } else {
-        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.dob);
-        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.ura);
-        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.dob);
-        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.ura);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.dob);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.ura);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.dob);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishRegistration.ura);
       }
-      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.leave);
+      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.registration.leave);
     });
 
     it.each([
@@ -382,7 +382,7 @@ describe("Check Your Answers Page", () => {
     expect(res.text).toContain(translationText.nationalities.british);
     expect(res.text).toContain(countriesText.countries.unitedStates);
 
-    expect(res.text).toContain(toEscapedHtml(translationText.checkYourAnswersPage.warningMessage.warning));
+    expect(res.text).toContain(toEscapedHtml(translationText.checkYourAnswersPage.warningMessage.registration.warning));
     expect(res.text).not.toContain(translationText.checkYourAnswersPage.printPage);
   });
 

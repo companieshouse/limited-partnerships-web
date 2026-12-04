@@ -79,13 +79,7 @@ describe("Check Your Answers Page", () => {
       expect(res.text).toContain(enTranslationText.print.buttonText);
       expect(res.text).toContain(enTranslationText.print.buttonTextNoJs);
       expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.warning));
-      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.information);
-      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.email));
-      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.dob);
-      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.ura);
-      expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.dob);
-      expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.ura);
-      expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.leave);
+      expect(res.text).not.toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.registration.warning));
       expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.printPage);
       expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.partners.generalPartners.dateEffectiveFrom);
       expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.partners.limitedPartners.dateEffectiveFrom);

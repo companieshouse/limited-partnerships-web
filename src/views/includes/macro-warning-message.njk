@@ -1,22 +1,22 @@
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
-{% macro warningMessage(i18n, isRegistration, isScottishPartnership) %}
+{% macro warningMessageRegistration(i18n, isScottishPartnership) %}
   {{ govukWarningText({
-    text: i18n.checkYourAnswersPage.warningMessage.warning,
+    text: i18n.checkYourAnswersPage.warningMessage.registration.warning,
     iconFallbackText: "Warning"
   }) }}
   
-  <p class="govuk-body">{{ i18n.checkYourAnswersPage.warningMessage.information }}</p>
+  <p class="govuk-body">{{ i18n.checkYourAnswersPage.warningMessage.registration.information }}</p>
   <ul class="govuk-list govuk-list--bullet">
-    <li>{{ i18n.checkYourAnswersPage.warningMessage.email }}</li>
+    <li>{{ i18n.checkYourAnswersPage.warningMessage.registration.email }}</li>
     {% if isScottishPartnership %}
-      <li>{{ i18n.checkYourAnswersPage.warningMessage.scottishPartnership.dob }}</li>
-      <li>{{ i18n.checkYourAnswersPage.warningMessage.scottishPartnership.ura }}</li>
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.scottishRegistration.dob }}</li>
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.scottishRegistration.ura }}</li>
     {% else %}
-      <li>{{ i18n.checkYourAnswersPage.warningMessage.dob }}</li>
-      <li>{{ i18n.checkYourAnswersPage.warningMessage.ura }}</li>
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.registration.dob }}</li>
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.registration.ura }}</li>
     {% endif %}
   </ul>
 
-  {% if isRegistration %}<p class="govuk-body">{{ i18n.checkYourAnswersPage.warningMessage.leave }}</p>{% endif %}
+  <p class="govuk-body">{{ i18n.checkYourAnswersPage.warningMessage.registration.leave }}</p>
 {% endmacro %}
