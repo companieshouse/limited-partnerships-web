@@ -32,7 +32,7 @@
             "dob": "WELSH - full dates of birth of any partners who are people",
             "ura": "WELSH - usual residential addresses of any partners who are people",
             "registration": {
-                "warning": "WELSH - This is the last time you'll be able to view sensitive information about the partnership and its partners. To keep a record of this information, print or save the details on this page before you submit.",
+                "warning": "WELSH - This is the last time you'll be able to view sensitive information about the partnership and its people. We won't show it again in any of our services.",
                 "information": "WELSH - Sensitive information in this filing includes:",
                 "email": "WELSH - the partnership's registered email address",
                 "dob": "WELSH - full dates of birth for partners that are people",
