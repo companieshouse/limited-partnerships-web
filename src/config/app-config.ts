@@ -17,7 +17,14 @@ import {
 } from "../utils/date-format-section";
 import { formatDate } from "../utils/date-format";
 import * as config from "./constants";
-import { acspAuthentication, authentication, languageMiddleware, localisationMiddleware, trailingSlashMiddleware } from "../middlewares";
+import {
+  acspAuthentication,
+  authentication,
+  languageMiddleware,
+  localisationMiddleware,
+  trailingSlashMiddleware,
+  trimBodyMiddleware
+} from "../middlewares";
 import { serviceAvailabilityMiddleware } from "../middlewares/service-availability.middleware";
 import { journeyDetectionMiddleware } from "../middlewares/journey.detection.middleware";
 import { TRANSITION_START_URL } from "../presentation/controller/transition/url";
@@ -84,6 +91,7 @@ export const appConfig = (app: express.Application) => {
 
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
+  app.use(trimBodyMiddleware);
   app.use(cookieParser(config.COOKIE_SECRET));
 
   app.set("view engine", "njk");
