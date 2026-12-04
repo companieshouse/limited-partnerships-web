@@ -67,7 +67,7 @@ describe("Gateway Update - Refresh Token", () => {
     });
 
     describe("401", () => {
-      it("should return an error after failing to refresh the token", async () => {
+      it("should redirect to sign in after failing to refresh the token", async () => {
         mockCreateApiClient.mockReturnValue({
           ...sdkMock,
           limitedPartnershipsService: {
@@ -88,7 +88,8 @@ describe("Gateway Update - Refresh Token", () => {
           email: "test@email.com"
         });
 
-        expect(res.status).toBe(500);
+        expect(res.status).toBe(302);
+        expect(res.header.location).toEqual(`/signin?return_to=${encodeURIComponent(URL)}`);
       });
 
       it("should update the submission after refreshing the token", async () => {

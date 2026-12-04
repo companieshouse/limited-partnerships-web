@@ -9,6 +9,7 @@ import { getUrl } from "../../../utils";
 import { CONFIRM_LIMITED_PARTNERSHIP_URL } from "../../../../controller/transition/url";
 import FilingHistoryBuilder from "../../../builder/FilingHistoryBuilder";
 import { enTranslationText } from "../../../../../test/utils/locales";
+import { logger } from "../../../../../utils";
 
 jest.mock("@companieshouse/api-sdk-node");
 
@@ -67,6 +68,54 @@ describe("Company Profile", () => {
 
       expect(res.status).toBe(404);
       expect(res.text).toContain(enTranslationText.pageNotFound.title);
+    });
+
+    it("should redirect to sign in when the access token cannot be refreshed", async () => {
+      mockCreateApiClient.mockReturnValue({
+        ...sdkMockNotFiled,
+        companyProfile: {
+          ...sdkMockNotFiled.companyProfile,
+          getCompanyProfile: () => ({
+            httpStatusCode: 401,
+            resource: null
+          })
+        },
+        refreshToken: {
+          ...sdkMockNotFiled.refreshToken,
+          refresh: () => ({})
+        }
+      });
+
+      const res = await request(appRealDependencies).get(URL);
+
+      expect(res.status).toBe(302);
+      expect(res.header.location).toEqual(`/signin?return_to=${encodeURIComponent(URL)}`);
+    });
+
+    it("should not log token data from the refresh response", async () => {
+      mockCreateApiClient.mockReturnValue({
+        ...sdkMockNotFiled,
+        companyProfile: {
+          ...sdkMockNotFiled.companyProfile,
+          getCompanyProfile: () => ({
+            httpStatusCode: 401,
+            resource: null
+          })
+        },
+        refreshToken: {
+          ...sdkMockNotFiled.refreshToken,
+          refresh: () => ({
+            httpStatusCode: 400,
+            resource: { error: "invalid_grant", refresh_token: "secret-refresh-token", id_token: "secret-id-token" }
+          })
+        }
+      });
+
+      await request(appRealDependencies).get(URL);
+
+      const messages = (logger.infoRequest as jest.Mock).mock.calls.map(([, message]) => message).join("\n");
+      expect(messages).toContain("status: 400, error: invalid_grant");
+      expect(messages).not.toContain("secret-");
     });
   });
 });
