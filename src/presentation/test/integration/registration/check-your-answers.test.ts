@@ -154,6 +154,34 @@ describe("Check Your Answers Page", () => {
     });
 
     it.each([
+      [PartnershipType.LP, false],
+      [PartnershipType.PFLP, false],
+      [PartnershipType.SLP, true],
+      [PartnershipType.SPFLP, true]
+    ])("should load the check your answers page with correct warning text for %s partnerships", async (partnershipType: PartnershipType, isScottish: boolean) => {
+      const limitedPartnership = new LimitedPartnershipBuilder().withPartnershipType(partnershipType).build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+      const res = await request(app).get(URL);
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.warning));
+      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.information);
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.email));
+      if (isScottish) {
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.dob);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.ura);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.dob);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.ura);
+      } else {
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.dob);
+        expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.ura);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.dob);
+        expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.warningMessage.scottishPartnership.ura);
+      }
+      expect(res.text).toContain(enTranslationText.checkYourAnswersPage.warningMessage.leave);
+    });
+
+    it.each([
       [URL + "?lang=en", "/limited-partnerships/sign-out?lang=en"],
       [URL + "?lang=cy", "/limited-partnerships/sign-out?lang=cy"],
       [URL, "/limited-partnerships/sign-out"]

@@ -1,0 +1,22 @@
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% macro warningMessage(i18n, isRegistration, isScottishPartnership) %}
+  {{ govukWarningText({
+    text: i18n.checkYourAnswersPage.warningMessage.warning,
+    iconFallbackText: "Warning"
+  }) }}
+  
+  <p class="govuk-body">{{ i18n.checkYourAnswersPage.warningMessage.information }}</p>
+  <ul class="govuk-list govuk-list--bullet">
+    <li>{{ i18n.checkYourAnswersPage.warningMessage.email }}</li>
+    {% if isScottishPartnership %}
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.scottishPartnership.dob }}</li>
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.scottishPartnership.ura }}</li>
+    {% else %}
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.dob }}</li>
+      <li>{{ i18n.checkYourAnswersPage.warningMessage.ura }}</li>
+    {% endif %}
+  </ul>
+
+  {% if isRegistration %}<p class="govuk-body">{{ i18n.checkYourAnswersPage.warningMessage.leave }}</p>{% endif %}
+{% endmacro %}

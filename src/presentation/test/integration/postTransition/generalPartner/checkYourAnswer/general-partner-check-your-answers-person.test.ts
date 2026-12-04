@@ -5,7 +5,7 @@ import { appDevDependencies } from "../../../../../../config/dev-dependencies";
 import GeneralPartnerBuilder from "../../../../builder/GeneralPartnerBuilder";
 import CompanyProfileBuilder from "../../../../builder/CompanyProfileBuilder";
 import { ADD_GENERAL_PARTNER_PERSON_WITH_IDS_URL, GENERAL_PARTNER_CHECK_YOUR_ANSWERS_URL } from "../../../../../controller/postTransition/url";
-import { checkIfPartnerValuesInText, countOccurrences, getUrl, checkYourAnswersPersonKeys, setLocalesEnabled, expectChangeLinks } from "../../../../utils";
+import { checkIfPartnerValuesInText, countOccurrences, getUrl, checkYourAnswersPersonKeys, setLocalesEnabled, expectChangeLinks, testTranslations } from "../../../../utils";
 import { PartnerKind } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
 import { CONFIRM_GENERAL_PARTNER_CORRESPONDENCE_ADDRESS_URL, CONFIRM_GENERAL_PARTNER_PRINCIPAL_OFFICE_ADDRESS_URL, ENTER_GENERAL_PARTNER_CORRESPONDENCE_ADDRESS_URL, ENTER_GENERAL_PARTNER_USUAL_RESIDENTIAL_ADDRESS_URL } from "../../../../../controller/addressLookUp/url/postTransition";
 import PostTransitionPageType from "../../../../../controller/postTransition/pageType";
@@ -51,6 +51,7 @@ describe("General Partner Check Your Answers Page", () => {
     expect(res.text).toContain(translationText.print.buttonText);
     expect(res.text).toContain(translationText.print.buttonTextNoJs);
     expect(res.text).toContain(translationText.nationalities.welsh);
+    testTranslations(res.text, translationText.checkYourAnswersPage.warningMessage, ["scottishPartnership", "leave"]);
     if (lang === "cy") {
       expect(res.text).toContain("WELSH -");
     } else {

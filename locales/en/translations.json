@@ -31,6 +31,10 @@
             "email": "the partnership's registered email address",
             "dob": "full dates of birth for partners that are people",
             "ura": "residential addresses for partners that are people",
+            "scottishPartnership": {
+                "dob": "full dates of birth for partners and PSCs that are people",
+                "ura": "residential addresses for partners and PSCs that are people"
+            },
             "leave": "If you leave this service now, you can continue with your saved filing when you return."
         },
         "notSupplied": "Not supplied",
