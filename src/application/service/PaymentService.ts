@@ -1,6 +1,6 @@
 import { CreatePaymentRequest, Payment } from "@companieshouse/api-sdk-node/dist/services/payment";
 import IPaymentGateway from "../../domain/IPaymentGateway";
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import {
   API_URL,
   PAYMENT,
@@ -30,7 +30,7 @@ class PaymentService {
 
     return {
       resource: paymentResourceUri,
-      state: uuidv4(),
+      state: randomUUID(),
       redirectUri: paymentReturnUri,
       reference
     };
