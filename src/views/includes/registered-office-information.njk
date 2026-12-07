@@ -15,7 +15,10 @@
             + '<li>' + i18n.address.registeredOffice.appropriateAddressDetailsPoint1 | escape + '</li>'
             + '<li>' + i18n.address.registeredOffice.appropriateAddressDetailsPoint2 | escape + '</li>'
             + '<li>' + i18n.address.registeredOffice.appropriateAddressDetailsPoint3 | escape + '</li>'
-        + '</ul>'
+        + '</ul>',
+  attributes: {
+    "data-event-id": "expand-registered-office-address-info"
+  }
 }) }}
 
 {% if journeyTypes.isRegistration %}
