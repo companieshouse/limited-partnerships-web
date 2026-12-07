@@ -71,6 +71,7 @@ describe("Check Your Answers Page", () => {
         "ceaseDate",
         "warningMessageUpdate",
         "psc",
+        "warningMessage",
         "notSupplied",
         "printPage",
         "noCopyWarning"
@@ -78,6 +79,7 @@ describe("Check Your Answers Page", () => {
       expect(res.text).toContain(enTranslationText.print.buttonText);
       expect(res.text).toContain(enTranslationText.print.buttonTextNoJs);
       expect(res.text).toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.warning));
+      expect(res.text).not.toContain(toEscapedHtml(enTranslationText.checkYourAnswersPage.warningMessage.registration.warning));
       expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.printPage);
       expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.partners.generalPartners.dateEffectiveFrom);
       expect(res.text).not.toContain(enTranslationText.checkYourAnswersPage.partners.limitedPartners.dateEffectiveFrom);
@@ -105,6 +107,7 @@ describe("Check Your Answers Page", () => {
         "ceaseDate",
         "warningMessageUpdate",
         "psc",
+        "warningMessage",
         "notSupplied",
         "printPage",
         "noCopyWarning"

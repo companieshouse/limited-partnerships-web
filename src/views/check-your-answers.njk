@@ -1,12 +1,13 @@
 {% extends "layout.njk" %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
+{% import 'includes/macros.njk' as macros %}
+{% from 'includes/macro-warning-message.njk' import warningMessageRegistration %}
+
 {% block head %}
   {{ super() }}
   {% include "includes/styles/print.njk" %}
 {% endblock %}
-
-{% import 'includes/macros.njk' as macros %}
 
 {% set pageTitle = i18n.checkYourAnswersPage.title %}
 
@@ -89,9 +90,10 @@
 
           {% if journeyTypes.isRegistration %}
             {% include "pages/checkYourAnswers/lawful-purpose-statement.njk" %}
+            {{ warningMessageRegistration(i18n, isScottishPartnership) }}
+          {% else %}
+            {% include "pages/checkYourAnswers/warning-message.njk" %}
           {% endif %}
-
-          {% include "pages/checkYourAnswers/warning-message.njk" %}
 
           <p class="govuk-body govuk-!-font-size-20 check-your-answers-javascript-disabled-text-style">{{ i18n.print.buttonTextNoJs }}</p>
 
