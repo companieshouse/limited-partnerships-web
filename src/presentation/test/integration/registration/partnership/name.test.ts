@@ -45,6 +45,7 @@ describe("Name Page", () => {
       );
       testTranslations(res.text, translationText.partnership.namePage, ["privateFund", "scottish"]);
       expect(res.text).toContain(translationText.buttons.saveAndContinue);
+      expect(res.text).toContain('data-event-id="guidance-on-choosing-a-name"');
     });
 
     it("should load the name page with data from api", async () => {
