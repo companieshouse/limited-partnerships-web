@@ -1,6 +1,6 @@
 import { CreatePaymentRequest, Payment } from "@companieshouse/api-sdk-node/dist/services/payment";
 import IPaymentGateway from "../../domain/IPaymentGateway";
-import { randomUUID } from 'crypto';
+import { randomUUID } from 'node:crypto';
 import {
   API_URL,
   PAYMENT,
