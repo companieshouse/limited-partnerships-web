@@ -20,6 +20,7 @@ import {
   ADD_PERSON_WITH_SIGNIFICANT_CONTROL_OTHER_REGISTRABLE_PERSON_URL,
   ADD_PERSON_WITH_SIGNIFICANT_CONTROL_PROTECTED_INDIVIDUAL_PERSON_CONFIRM_URL,
   ADD_PERSON_WITH_SIGNIFICANT_CONTROL_RELEVANT_LEGAL_ENTITY_URL,
+  ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL,
   CHECK_YOUR_ANSWERS_URL,
   DOES_INDIVIDUAL_PERSON_REQUIRE_PROTECTION_URL,
   PERSON_WITH_SIGNIFICANT_CONTROL_CHOICE_URL,
@@ -180,6 +181,13 @@ class PersonWithSignificantControlRegistrationController extends AbstractControl
 
         if (!request.body.has_person_with_significant_control) {
           return await this.handleHasPersonWithSignificantControlMissing(request, response);
+        }
+
+        if (request.body.has_person_with_significant_control === "false") {
+          const deletePscsUrl = await this.handleHasPersonWithSignificantControlFalse(tokens, ids);
+          if (deletePscsUrl) {
+            return response.redirect(deletePscsUrl);
+          }
         }
 
         const result = await this.limitedPartnershipService.sendPageData(
@@ -771,6 +779,18 @@ class PersonWithSignificantControlRegistrationController extends AbstractControl
       super.templateName(pageRouting.currentUrl),
       super.makeProps(pageRouting, { limitedPartnership }, uiErrors)
     );
+  }
+
+  private async handleHasPersonWithSignificantControlFalse(tokens: Tokens, ids: Ids): Promise<string | undefined> {
+    const personsWithSignificantControl = await this.personWithSignificantControlService.getPersonsWithSignificantControl(
+      tokens,
+      ids.transactionId,
+      false
+    );
+
+    if (personsWithSignificantControl?.personsWithSignificantControl?.length) {
+      return super.insertIdsInUrl(ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL, ids);
+    }
   }
 
   private handleReviewPageRedirection(request: Request) {

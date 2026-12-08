@@ -4,6 +4,7 @@ import { appDevDependencies } from "../../../../../config/dev-dependencies";
 import { getUrl, setLocalesEnabled, testTranslations } from "../../../utils";
 
 import {
+  ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL,
   CHECK_YOUR_ANSWERS_URL,
   PERSON_WITH_SIGNIFICANT_CONTROL_CHOICE_URL,
   REVIEW_PERSONS_WITH_SIGNIFICANT_CONTROL_URL,
@@ -119,6 +120,28 @@ describe("Will Limited Partnership Have PSC Page", () => {
 
       expect(res.status).toBe(302);
       expect(res.text).toContain(`Redirecting to ${REDIRECT_URL}`);
+    });
+
+    it("should redirect to the 'Are you sure you want to delete PSCs' page without saving if 'Has PSC selection' is false and the user has already added a PSC", async () => {
+      const sendPageDataSpy = jest.spyOn(appDevDependencies.limitedPartnershipGateway, "sendPageData");
+
+      const personWithSignificantControl = new PersonWithSignificantControlBuilder()
+        .withId(appDevDependencies.personWithSignificantControlGateway.personWithSignificantControlId)
+        .isRelevantLegalEntity()
+        .build();
+
+      appDevDependencies.personWithSignificantControlGateway.feedPersonsWithSignificantControl([personWithSignificantControl]);
+
+      const res = await request(app).post(URL).send({
+        pageType: RegistrationPageType.willLimitedPartnershipHavePsc,
+        has_person_with_significant_control: "false"
+      });
+
+      expect(res.status).toBe(302);
+      expect(res.text).toContain(`Redirecting to ${getUrl(ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL)}`);
+      expect(sendPageDataSpy).not.toHaveBeenCalled();
+
+      sendPageDataSpy.mockRestore();
     });
 
     it("should show an error when no selection is made", async () => {
