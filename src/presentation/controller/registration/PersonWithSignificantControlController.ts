@@ -184,9 +184,9 @@ class PersonWithSignificantControlRegistrationController extends AbstractControl
         }
 
         if (request.body.has_person_with_significant_control === "false") {
-          const deletePscsUrl = await this.handleHasPersonWithSignificantControlFalse(tokens, ids);
-          if (deletePscsUrl) {
-            return response.redirect(deletePscsUrl);
+          const youNeedToRemovePscsUrl = await this.handleHasPersonWithSignificantControlFalse(tokens, ids);
+          if (youNeedToRemovePscsUrl) {
+            return response.redirect(youNeedToRemovePscsUrl);
           }
         }
 
