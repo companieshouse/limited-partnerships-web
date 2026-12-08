@@ -61,6 +61,7 @@ export const runEnterRegisteredOfficeAddressTests = (config: EnterRegisteredOffi
               translationText.buttons.continue
               : translationText.buttons.saveAndContinue
           );
+          expect(res.text).toContain('data-event-id="expand-registered-office-address-info"');
         }
       );
     });

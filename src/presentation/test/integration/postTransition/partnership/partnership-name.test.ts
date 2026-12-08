@@ -52,9 +52,9 @@ describe("Name Page", () => {
       expect(countOccurrences(res.text, cyTranslationText.serviceName.updateLimitedPartnershipName)).toBe(2);
       expect(res.text).toContain(`${expected.title} - ${cyTranslationText.serviceName.updateLimitedPartnershipName} - GOV.UK`);
       testTranslations(res.text, expected, exclude);
-
       expect(res.text).toContain(customerFeedbackUrlMap.updateLimitedPartnershipName);
       expect(res.text).toContain(BACK_LINK);
+      expect(res.text).toContain('data-event-id="guidance-on-choosing-a-name"');
 
       expect(res.text).toContain(enTranslationText.buttons.continue);
     });
@@ -85,6 +85,7 @@ describe("Name Page", () => {
       testTranslations(res.text, expected, exclude);
       expect(res.text).toContain(customerFeedbackUrlMap.updateLimitedPartnershipName);
       expect(res.text).toContain(BACK_LINK);
+      expect(res.text).toContain('data-event-id="guidance-on-choosing-a-name"');
 
       expect(res.text).toContain(enTranslationText.buttons.continue);
     });
