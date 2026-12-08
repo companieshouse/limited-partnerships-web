@@ -4,7 +4,7 @@ import { appDevDependencies } from "../../../../../config/dev-dependencies";
 import { getUrl, setLocalesEnabled, testTranslations } from "../../../utils";
 
 import {
-  ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL,
+  YOU_NEED_TO_REMOVE_PSCS_URL,
   CHECK_YOUR_ANSWERS_URL,
   PERSON_WITH_SIGNIFICANT_CONTROL_CHOICE_URL,
   REVIEW_PERSONS_WITH_SIGNIFICANT_CONTROL_URL,
@@ -111,7 +111,7 @@ describe("Will Limited Partnership Have PSC Page", () => {
 
     it.each([
       ["summary page", "true", getUrl(REVIEW_PERSONS_WITH_SIGNIFICANT_CONTROL_URL), true],
-      ["'Are you sure you want to delete PSCs' page", "false", getUrl(ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL), false]
+      ["'You need to remove PSCs' page", "false", getUrl(YOU_NEED_TO_REMOVE_PSCS_URL), false]
     ])(
       "should redirect to the %s if 'Has PSC' selection is %s and the user has already added a PSC",
       async (_redirectPage: string, hasPscSelection: string, redirectUrl: string, shouldSave: boolean) => {

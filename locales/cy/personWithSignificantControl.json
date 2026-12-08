@@ -51,7 +51,7 @@
             "errorMessage": "WELSH - Select if the partnership will have any PSCs on registration",
             "publicRegisterLine1": "WELSH - We'll show this information on the public register."
         },
-        "areYouSureYouWantToDeletePscsPage": {
+        "youNeedToRemovePscsPage": {
             "title": "WELSH - You need to remove the PSCs you've already added",
             "message": "WELSH - You must do this before you can select the statement to say there is no person identified as a PSC in relation to the limited partnership.",
             "continueButton": "WELSH - Continue to the PSCs you've added"

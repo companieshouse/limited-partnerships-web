@@ -23,7 +23,7 @@ enum RegistrationPageType {
 
   tellUsAboutPscPage = "tell-us-about-people-with-significant-control",
   willLimitedPartnershipHavePsc = "will-the-partnership-have-any-people-with-significant-control",
-  areYouSureYouWantToDeletePscs = "are-you-sure-you-want-to-delete-pscs",
+  youNeedToRemovePscs = "you-need-to-remove-pscs",
   personWithSignificantControlChoice = "person-with-significant-control-choice",
   doesIndividualPscRequireProtection = "does-individual-psc-require-protection",
   addPersonWithSignificantControlIndividualPerson = "add-person-with-significant-control-individual-person",

@@ -1,15 +1,15 @@
 {% extends "layout.njk" %}
-{% set pageTitle = i18n.personWithSignificantControl.areYouSureYouWantToDeletePscsPage.title %}
+{% set pageTitle = i18n.personWithSignificantControl.youNeedToRemovePscsPage.title %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
 
       <h1 class="govuk-heading-l">{{ pageTitle }}</h1>
-      <p class="govuk-body">{{ i18n.personWithSignificantControl.areYouSureYouWantToDeletePscsPage.message }}</p>
+      <p class="govuk-body">{{ i18n.personWithSignificantControl.youNeedToRemovePscsPage.message }}</p>
 
       {{ govukButton({
-        text: i18n.personWithSignificantControl.areYouSureYouWantToDeletePscsPage.continueButton,
+        text: i18n.personWithSignificantControl.youNeedToRemovePscsPage.continueButton,
         href: props.nextUrl,
         attributes: { "data-event-id": "continue-you-need-to-remove-pscs" }
       }) }}

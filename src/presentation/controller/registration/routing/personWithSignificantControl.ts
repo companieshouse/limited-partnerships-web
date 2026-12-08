@@ -28,11 +28,11 @@ const registrationRoutingWillLimitedPartnershipHavePsc = {
   pageType: RegistrationPageType.willLimitedPartnershipHavePsc
 };
 
-const registrationRoutingAreYouSureYouWantToDeletePscs = {
+const registrationRoutingYouNeedToRemovePscs = {
   previousUrl: url.WILL_LIMITED_PARTNERSHIP_HAVE_PSC_URL,
-  currentUrl: url.ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL,
+  currentUrl: url.YOU_NEED_TO_REMOVE_PSCS_URL,
   nextUrl: url.REVIEW_PERSONS_WITH_SIGNIFICANT_CONTROL_URL,
-  pageType: RegistrationPageType.areYouSureYouWantToDeletePscs
+  pageType: RegistrationPageType.youNeedToRemovePscs
 };
 
 const registrationRoutingPersonWithSignificantControlChoice = {
@@ -174,7 +174,7 @@ const registrationRoutingRemovePersonWithSignificantControl = {
 const personWithSignificantControlRouting = [
   registrationRoutingPersonWithSignificantControl,
   registrationRoutingWillLimitedPartnershipHavePsc,
-  registrationRoutingAreYouSureYouWantToDeletePscs,
+  registrationRoutingYouNeedToRemovePscs,
   registrationRoutingPersonWithSignificantControlChoice,
   registrationRoutingDoesIndividualPersonRequireProtection,
 

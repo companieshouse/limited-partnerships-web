@@ -49,7 +49,7 @@ import {
   ADD_NATURE_OF_CONTROL_INDIVIDUAL_URL,
   ADD_NATURE_OF_CONTROL_FIRM_URL,
   ADD_NATURE_OF_CONTROL_TRUST_URL,
-  ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL
+  YOU_NEED_TO_REMOVE_PSCS_URL
 } from "../presentation/controller/registration/url";
 import RegistrationPageType from "../presentation/controller/registration/PageType";
 import registrationsRouting from "../presentation/controller/registration/Routing";
@@ -308,7 +308,7 @@ export const registrationEndpoints = (
   );
 
   router.get(
-    ARE_YOU_SURE_YOU_WANT_TO_DELETE_PSCS_URL,
+    YOU_NEED_TO_REMOVE_PSCS_URL,
     dependencies.personWithSignificantControlRegistrationController.getPageRouting()
   );
 
