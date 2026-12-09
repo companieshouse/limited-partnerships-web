@@ -4,6 +4,7 @@ import {
   Address,
   GeneralPartner,
   LimitedPartner,
+  LimitedPartnership,
   NatureOfControlType,
   PartnerKind,
   PartnershipType,
@@ -11,7 +12,7 @@ import {
 } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
 
 import AbstractController from "../AbstractController";
-import AddressService from "../../../application/service/AddressService";
+import AddressService, { PostcodeValidationContext } from "../../../application/service/AddressService";
 
 import registrationAddressRouting, { AddressCacheKeys } from "./routing/registration/routing";
 import transitionAddressRouting from "./routing/transition/routing";
@@ -299,14 +300,13 @@ class AddressLookUpController extends AbstractController {
           );
         }
 
-        const jurisdiction =
-          LIMITED_PARTNERSHIP_POSTCODE_PAGES.has(pageType) ? limitedPartnership?.data?.jurisdiction : undefined;
+        const validationContext = this.getPostcodeValidationContext(pageRouting, limitedPartnership, response);
 
         const { address, errors } = await this.addressService.isValidUKPostcodeAndHasAnAddress(
           tokens,
           escape(postal_code),
           escape(premises),
-          jurisdiction
+          validationContext
         );
 
         if (errors?.hasErrors()) {
@@ -342,6 +342,33 @@ class AddressLookUpController extends AbstractController {
         response.redirect(pageRouting.nextUrl);
       } catch (error) {
         next(error);
+      }
+    };
+  }
+
+  private getPostcodeValidationContext(
+    pageRouting: PageRouting,
+    limitedPartnership: LimitedPartnership | undefined,
+    response: Response
+  ): PostcodeValidationContext {
+    if (!LIMITED_PARTNERSHIP_POSTCODE_PAGES.has(pageRouting.pageType)) {
+      return {};
+    }
+
+    const jurisdiction = limitedPartnership?.data?.jurisdiction;
+    const nameEnding = limitedPartnership?.data?.name_ending;
+    if (!nameEnding || !getJourneyTypes(pageRouting.currentUrl).isRegistration) {
+      return { jurisdiction };
+    }
+
+    const addressType = pageRouting.pageType === AddressLookUpPageType.postcodePrincipalPlaceOfBusinessAddress ?
+      "principalPlaceOfBusiness" : "registeredOfficeAddress";
+
+    return {
+      jurisdiction,
+      nameEndingValidationContext: {
+        nameEnding,
+        errorMessage: response.locals.i18n.errorMessages.address.postcodeLookup.postcodeInvalidForNameEnding[addressType]
       }
     };
   }
