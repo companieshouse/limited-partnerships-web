@@ -184,7 +184,11 @@ class PersonWithSignificantControlRegistrationController extends AbstractControl
         }
 
         if (request.body.has_person_with_significant_control === "false") {
-          const youNeedToRemovePscsUrl = await this.handleHasPersonWithSignificantControlFalse(tokens, ids);
+          const youNeedToRemovePscsUrl = await this.handleHasPersonWithSignificantControlFalse(
+            tokens,
+            ids,
+            request.url
+          );
           if (youNeedToRemovePscsUrl) {
             return response.redirect(youNeedToRemovePscsUrl);
           }
@@ -781,7 +785,11 @@ class PersonWithSignificantControlRegistrationController extends AbstractControl
     );
   }
 
-  private async handleHasPersonWithSignificantControlFalse(tokens: Tokens, ids: Ids): Promise<string | undefined> {
+  private async handleHasPersonWithSignificantControlFalse(
+    tokens: Tokens,
+    ids: Ids,
+    url: string
+  ): Promise<string | undefined> {
     const personsWithSignificantControl = await this.personWithSignificantControlService.getPersonsWithSignificantControl(
       tokens,
       ids.transactionId,
@@ -789,7 +797,7 @@ class PersonWithSignificantControlRegistrationController extends AbstractControl
     );
 
     if (personsWithSignificantControl?.personsWithSignificantControl?.length) {
-      return super.insertIdsInUrl(YOU_NEED_TO_REMOVE_PSCS_URL, ids);
+      return super.insertIdsInUrl(YOU_NEED_TO_REMOVE_PSCS_URL, ids, url);
     }
   }
 

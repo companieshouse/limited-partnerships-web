@@ -137,6 +137,23 @@ describe("Will Limited Partnership Have PSC Page", () => {
       }
     );
 
+    it("should preserve the lang query parameter when redirecting to the 'You need to remove PSCs' page", async () => {
+      const personWithSignificantControl = new PersonWithSignificantControlBuilder()
+        .withId(appDevDependencies.personWithSignificantControlGateway.personWithSignificantControlId)
+        .isRelevantLegalEntity()
+        .build();
+
+      appDevDependencies.personWithSignificantControlGateway.feedPersonsWithSignificantControl([personWithSignificantControl]);
+
+      const res = await request(app).post(URL + "?lang=cy").send({
+        pageType: RegistrationPageType.willLimitedPartnershipHavePsc,
+        has_person_with_significant_control: "false"
+      });
+
+      expect(res.status).toBe(302);
+      expect(res.text).toContain(`Redirecting to ${getUrl(YOU_NEED_TO_REMOVE_PSCS_URL)}?lang=cy`);
+    });
+
     it("should show the error page without saving if checking for existing PSCs fails when 'Has PSC' selection is false", async () => {
       const sendPageDataSpy = jest.spyOn(appDevDependencies.limitedPartnershipGateway, "sendPageData");
       const getPscsSpy = jest
