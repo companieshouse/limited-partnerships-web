@@ -6,12 +6,14 @@ import IAddressLookUpGateway from "../../domain/IAddressLookUpGateway";
 import { logger } from "../../utils";
 import AddressValidator from "../../domain/validator/Address";
 
-export type PostcodeValidationContext = {
+type NameEndingValidationContext = {
+  nameEnding: NameEndingType;
+  errorMessage: string;
+};
+
+export type AddressValidationContext = {
   jurisdiction?: string;
-  nameEndingValidationContext?: {
-    nameEnding: NameEndingType;
-    errorMessage: string;
-  };
+  nameEndingValidationContext?: NameEndingValidationContext;
 };
 
 class AddressService {
@@ -45,7 +47,7 @@ class AddressService {
     opt: { access_token: string; refresh_token: string },
     postalCode: string,
     premises: string | undefined,
-    validationContext: PostcodeValidationContext
+    validationContext: AddressValidationContext
   ): Promise<{
     address: Address;
     errors?: UIErrors;
@@ -110,8 +112,8 @@ class AddressService {
 
       if (
         nameEndingValidationContext &&
-        AddressService.WELSH_NAME_ENDINGS.has(nameEndingValidationContext.nameEnding) &&
-        countryIsOutsideWales
+        countryIsOutsideWales &&
+        this.isWelshNameEndingOutsideWales(nameEndingValidationContext.nameEnding, country)
       ) {
         uiErrors.setWebError(this.postcodeFieldName, nameEndingValidationContext.errorMessage);
         return { address, errors: uiErrors };
@@ -196,7 +198,28 @@ class AddressService {
     );
   }
 
-  // JURISDICTION AND COUNTRY VALIDATION
+  public isValidNameEndingAndCountry(
+    country: string | undefined,
+    nameEndingValidationContext: NameEndingValidationContext | undefined,
+    uiErrors: UIErrors | undefined
+  ): UIErrors | undefined {
+    if (
+      country?.trim() &&
+      nameEndingValidationContext &&
+      this.isWelshNameEndingOutsideWales(nameEndingValidationContext.nameEnding, country.trim())
+    ) {
+      uiErrors ??= new UIErrors();
+
+      uiErrors.setWebError("country", nameEndingValidationContext.errorMessage);
+    }
+
+    return uiErrors;
+  }
+
+  private isWelshNameEndingOutsideWales(nameEnding: NameEndingType, country: string): boolean {
+    return AddressService.WELSH_NAME_ENDINGS.has(nameEnding) && country !== "Wales";
+  }
+
   public isValidJurisdictionAndCountry(
     jurisdiction: string,
     country: string,

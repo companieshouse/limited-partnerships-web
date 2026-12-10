@@ -12,7 +12,7 @@ import {
 } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
 
 import AbstractController from "../AbstractController";
-import AddressService, { PostcodeValidationContext } from "../../../application/service/AddressService";
+import AddressService, { AddressValidationContext } from "../../../application/service/AddressService";
 
 import registrationAddressRouting, { AddressCacheKeys } from "./routing/registration/routing";
 import transitionAddressRouting from "./routing/transition/routing";
@@ -144,20 +144,14 @@ class AddressLookUpController extends AbstractController {
     };
   }
 
-  private validateAddress(
-    cacheById: Record<string, any>,
-    pageRouting: PageRouting
-  ): { errors: UIErrors; redirectUrl: string } {
+  private validateAddress(cacheById: Record<string, any>, pageRouting: PageRouting): { errors: UIErrors; redirectUrl: string } {
     const addressCacheKey = pageRouting.data?.[AddressCacheKeys.addressCacheKey];
     const hasAddressInCache = addressCacheKey && cacheById?.[addressCacheKey];
 
     let errors: UIErrors | undefined;
     let redirectUrl: string = "";
 
-    if (
-      hasAddressInCache &&
-      (isConfirmAddressPageType(pageRouting.pageType) || isManualAddressPageType(pageRouting.pageType))
-    ) {
+    if (hasAddressInCache && (isConfirmAddressPageType(pageRouting.pageType) || isManualAddressPageType(pageRouting.pageType))) {
       const address = cacheById[addressCacheKey];
       errors = this.addressService.runValidation(address);
 
@@ -196,11 +190,7 @@ class AddressLookUpController extends AbstractController {
     };
   }
 
-  private isChsAddressRequired(
-    pageRouting: PageRouting,
-    partner: GeneralPartner | LimitedPartner,
-    cache: Record<string, any>
-  ) {
+  private isChsAddressRequired(pageRouting: PageRouting, partner: GeneralPartner | LimitedPartner, cache: Record<string, any>) {
     if (isUpdateKind(partner?.data?.kind) && MANUAL_PAGES.has(pageRouting.pageType)) {
       const noServiceAddress = !(partner as GeneralPartner)?.data?.service_address && !cache?.service_address;
       const noPrincipalOfficeAddress = !partner?.data?.principal_office_address && !cache?.principal_office_address;
@@ -228,10 +218,7 @@ class AddressLookUpController extends AbstractController {
         pageRouting.pageType === AddressLookUpPageType.enterGeneralPartnerPrincipalOfficeAddress ||
         pageRouting.pageType === AddressLookUpPageType.confirmGeneralPartnerPrincipalOfficeAddress
       ) {
-        pageRouting.previousUrl = this.insertIdsInUrl(
-          pageRouting.data?.previousUrlUpdateGeneralPartnerLegalEntity,
-          ids
-        );
+        pageRouting.previousUrl = this.insertIdsInUrl(pageRouting.data?.previousUrlUpdateGeneralPartnerLegalEntity, ids);
         return;
       }
 
@@ -247,10 +234,7 @@ class AddressLookUpController extends AbstractController {
         pageRouting.pageType === AddressLookUpPageType.enterLimitedPartnerPrincipalOfficeAddress ||
         pageRouting.pageType === AddressLookUpPageType.confirmLimitedPartnerPrincipalOfficeAddress
       ) {
-        pageRouting.previousUrl = this.insertIdsInUrl(
-          pageRouting.data?.previousUrlUpdateLimitedPartnerLegalEntity,
-          ids
-        );
+        pageRouting.previousUrl = this.insertIdsInUrl(pageRouting.data?.previousUrlUpdateLimitedPartnerLegalEntity, ids);
         return;
       }
     }
@@ -300,7 +284,7 @@ class AddressLookUpController extends AbstractController {
           );
         }
 
-        const validationContext = this.getPostcodeValidationContext(pageRouting, limitedPartnership, response);
+        const validationContext = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
 
         const { address, errors } = await this.addressService.isValidUKPostcodeAndHasAnAddress(
           tokens,
@@ -327,7 +311,13 @@ class AddressLookUpController extends AbstractController {
           return;
         }
 
-        this.addToCache(request, response, ids.transactionId, pageRouting?.data?.[AddressCacheKeys.postcodeCacheKey], address?.postal_code);
+        this.addToCache(
+          request,
+          response,
+          ids.transactionId,
+          pageRouting?.data?.[AddressCacheKeys.postcodeCacheKey],
+          address?.postal_code
+        );
 
         // if exact match - redirect to confirm page
         if (address?.postal_code && address?.premises && address?.address_line_1) {
@@ -346,12 +336,15 @@ class AddressLookUpController extends AbstractController {
     };
   }
 
-  private getPostcodeValidationContext(
+  private getAddressValidationContext(
     pageRouting: PageRouting,
     limitedPartnership: LimitedPartnership | undefined,
     response: Response
-  ): PostcodeValidationContext {
-    if (!LIMITED_PARTNERSHIP_POSTCODE_PAGES.has(pageRouting.pageType)) {
+  ): AddressValidationContext {
+    if (
+      !LIMITED_PARTNERSHIP_POSTCODE_PAGES.has(pageRouting.pageType) &&
+      !LIMITED_PARTNERSHIP_MANUAL_PAGES.has(pageRouting.pageType)
+    ) {
       return {};
     }
 
@@ -361,8 +354,10 @@ class AddressLookUpController extends AbstractController {
       return { jurisdiction };
     }
 
-    const addressType = pageRouting.pageType === AddressLookUpPageType.postcodePrincipalPlaceOfBusinessAddress ?
-      "principalPlaceOfBusiness" : "registeredOfficeAddress";
+    const isPrincipalPlaceOfBusiness =
+      pageRouting.pageType === AddressLookUpPageType.postcodePrincipalPlaceOfBusinessAddress ||
+      pageRouting.pageType === AddressLookUpPageType.enterPrincipalPlaceOfBusinessAddress;
+    const addressType = isPrincipalPlaceOfBusiness ? "principalPlaceOfBusiness" : "registeredOfficeAddress";
 
     return {
       jurisdiction,
@@ -430,6 +425,14 @@ class AddressLookUpController extends AbstractController {
             country,
             errors
           );
+          const validationContext = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
+          if (!errors?.getErrors().country) {
+            errors = this.addressService.isValidNameEndingAndCountry(
+              country,
+              validationContext.nameEndingValidationContext,
+              errors
+            );
+          }
         }
 
         if (errors?.hasErrors()) {
@@ -517,13 +520,7 @@ class AddressLookUpController extends AbstractController {
             data
           );
         } else {
-          result = await this.limitedPartnershipService.sendPageData(
-            tokens,
-            ids.transactionId,
-            ids.submissionId,
-            pageType,
-            data
-          );
+          result = await this.limitedPartnershipService.sendPageData(tokens, ids.transactionId, ids.submissionId, pageType, data);
         }
 
         if (result?.errors) {
@@ -659,19 +656,11 @@ class AddressLookUpController extends AbstractController {
     }
 
     if (ids.transactionId && ids.generalPartnerId) {
-      generalPartner = await this.generalPartnerService.getGeneralPartner(
-        tokens,
-        ids.transactionId,
-        ids.generalPartnerId
-      );
+      generalPartner = await this.generalPartnerService.getGeneralPartner(tokens, ids.transactionId, ids.generalPartnerId);
     }
 
     if (ids.transactionId && ids.limitedPartnerId) {
-      limitedPartner = await this.limitedPartnerService.getLimitedPartner(
-        tokens,
-        ids.transactionId,
-        ids.limitedPartnerId
-      );
+      limitedPartner = await this.limitedPartnerService.getLimitedPartner(tokens, ids.transactionId, ids.limitedPartnerId);
     }
 
     if (ids.transactionId && ids.personWithSignificantControlId) {
@@ -707,13 +696,7 @@ class AddressLookUpController extends AbstractController {
     return { addressList, redirectToConfirm };
   }
 
-  private addToCache(
-    request: Request,
-    response: Response,
-    transactionId: string,
-    key: string,
-    value: string | Address
-  ) {
+  private addToCache(request: Request, response: Response, transactionId: string, key: string, value: string | Address) {
     const cacheById = this.cacheService.getDataFromCacheById(request.signedCookies, transactionId);
 
     const cache = this.cacheService.addDataToCache(request.signedCookies, {
@@ -741,14 +724,20 @@ class AddressLookUpController extends AbstractController {
       );
     }
 
-    if (pageRouting.pageType === AddressLookUpPageType.confirmPersonWithSignificantControlIndividualPersonUsualResidentialAddress) {
+    if (
+      pageRouting.pageType === AddressLookUpPageType.confirmPersonWithSignificantControlIndividualPersonUsualResidentialAddress
+    ) {
       const personWithSignificantControl = await this.personWithSignificantControlService.getPersonWithSignificantControl(
         tokens,
         ids.transactionId,
         ids.personWithSignificantControlId
       );
       if (personWithSignificantControl?.data?.service_address) {
-        pageRouting.nextUrl = super.insertIdsInUrl(CONFIRM_PERSON_WITH_SIGNIFICANT_CONTROL_INDIVIDUAL_PERSON_CORRESPONDENCE_ADDRESS_URL, ids, request.url);
+        pageRouting.nextUrl = super.insertIdsInUrl(
+          CONFIRM_PERSON_WITH_SIGNIFICANT_CONTROL_INDIVIDUAL_PERSON_CORRESPONDENCE_ADDRESS_URL,
+          ids,
+          request.url
+        );
         return;
       }
     }
@@ -776,87 +765,49 @@ class AddressLookUpController extends AbstractController {
     }
   }
 
-  private async handleConditionalNextUrlForGeneralPartners(
-    tokens: Tokens,
-    ids: Ids,
-    pageRouting: PageRouting,
-    request: Request
-  ) {
+  private async handleConditionalNextUrlForGeneralPartners(tokens: Tokens, ids: Ids, pageRouting: PageRouting, request: Request) {
     if (!isConfirmGeneralPartnerAddressPageType(pageRouting.pageType)) {
       return;
     }
 
-    const generalPartner = await this.generalPartnerService.getGeneralPartner(
-      tokens,
-      ids.transactionId,
-      ids.generalPartnerId
-    );
+    const generalPartner = await this.generalPartnerService.getGeneralPartner(tokens, ids.transactionId, ids.generalPartnerId);
 
     if (pageRouting.pageType === AddressLookUpPageType.confirmGeneralPartnerUsualResidentialAddress) {
       if (generalPartner?.data?.service_address?.address_line_1) {
         pageRouting.nextUrl = super.insertIdsInUrl(pageRouting.data?.confirmAddressUrl, ids, request.url);
       } else if (generalPartner?.data?.kind === PartnerKind.UPDATE_GENERAL_PARTNER_PERSON) {
-        pageRouting.nextUrl = super.insertIdsInUrl(
-          UPDATE_GENERAL_PARTNER_CORRESPONDENCE_ADDRESS_YES_NO_URL,
-          ids,
-          request.url
-        );
+        pageRouting.nextUrl = super.insertIdsInUrl(UPDATE_GENERAL_PARTNER_CORRESPONDENCE_ADDRESS_YES_NO_URL, ids, request.url);
       }
     }
 
     if (pageRouting.pageType === AddressLookUpPageType.confirmGeneralPartnerCorrespondenceAddress) {
       if (generalPartner.data?.kind === PartnerKind.UPDATE_GENERAL_PARTNER_PERSON) {
-        pageRouting.nextUrl = super.insertIdsInUrl(
-          WHEN_DID_GENERAL_PARTNER_PERSON_DETAILS_CHANGE_URL,
-          ids,
-          request.url
-        );
+        pageRouting.nextUrl = super.insertIdsInUrl(WHEN_DID_GENERAL_PARTNER_PERSON_DETAILS_CHANGE_URL, ids, request.url);
       }
     }
 
     if (pageRouting.pageType === AddressLookUpPageType.confirmGeneralPartnerPrincipalOfficeAddress) {
       if (generalPartner.data?.kind === PartnerKind.UPDATE_GENERAL_PARTNER_LEGAL_ENTITY) {
-        pageRouting.nextUrl = super.insertIdsInUrl(
-          WHEN_DID_GENERAL_PARTNER_LEGAL_ENTITY_DETAILS_CHANGE_URL,
-          ids,
-          request.url
-        );
+        pageRouting.nextUrl = super.insertIdsInUrl(WHEN_DID_GENERAL_PARTNER_LEGAL_ENTITY_DETAILS_CHANGE_URL, ids, request.url);
       }
     }
   }
 
-  private async handleConditionalNextUrlForLimitedPartners(
-    tokens: Tokens,
-    ids: Ids,
-    pageRouting: PageRouting,
-    request: Request
-  ) {
+  private async handleConditionalNextUrlForLimitedPartners(tokens: Tokens, ids: Ids, pageRouting: PageRouting, request: Request) {
     if (!isConfirmLimitedPartnerAddressPageType(pageRouting.pageType)) {
       return;
     }
 
-    const limitedPartner = await this.limitedPartnerService.getLimitedPartner(
-      tokens,
-      ids.transactionId,
-      ids.limitedPartnerId
-    );
+    const limitedPartner = await this.limitedPartnerService.getLimitedPartner(tokens, ids.transactionId, ids.limitedPartnerId);
 
     if (pageRouting.pageType === AddressLookUpPageType.confirmLimitedPartnerUsualResidentialAddress) {
       if (limitedPartner?.data?.kind === PartnerKind.UPDATE_LIMITED_PARTNER_PERSON) {
-        pageRouting.nextUrl = super.insertIdsInUrl(
-          WHEN_DID_LIMITED_PARTNER_PERSON_DETAILS_CHANGE_URL,
-          ids,
-          request.url
-        );
+        pageRouting.nextUrl = super.insertIdsInUrl(WHEN_DID_LIMITED_PARTNER_PERSON_DETAILS_CHANGE_URL, ids, request.url);
       }
     }
     if (pageRouting.pageType === AddressLookUpPageType.confirmLimitedPartnerPrincipalOfficeAddress) {
       if (limitedPartner?.data?.kind === PartnerKind.UPDATE_LIMITED_PARTNER_LEGAL_ENTITY) {
-        pageRouting.nextUrl = super.insertIdsInUrl(
-          WHEN_DID_LIMITED_PARTNER_LEGAL_ENTITY_DETAILS_CHANGE_URL,
-          ids,
-          request.url
-        );
+        pageRouting.nextUrl = super.insertIdsInUrl(WHEN_DID_LIMITED_PARTNER_LEGAL_ENTITY_DETAILS_CHANGE_URL, ids, request.url);
       }
     }
   }
@@ -881,11 +832,7 @@ class AddressLookUpController extends AbstractController {
     let limitedPartnership;
 
     if (ids.transactionId && ids.submissionId) {
-      limitedPartnership = await this.limitedPartnershipService.getLimitedPartnership(
-        tokens,
-        transactionId,
-        submissionId
-      );
+      limitedPartnership = await this.limitedPartnershipService.getLimitedPartnership(tokens, transactionId, submissionId);
     }
 
     return response.render(
@@ -922,19 +869,11 @@ class AddressLookUpController extends AbstractController {
     let personWithSignificantControl: PersonWithSignificantControl = {};
 
     if (GENERAL_PARTNER_PAGES.has(pageType)) {
-      generalPartner = await this.generalPartnerService.getGeneralPartner(
-        tokens,
-        ids.transactionId,
-        ids.generalPartnerId
-      );
+      generalPartner = await this.generalPartnerService.getGeneralPartner(tokens, ids.transactionId, ids.generalPartnerId);
     }
 
     if (LIMITED_PARTNER_PAGES.has(pageType)) {
-      limitedPartner = await this.limitedPartnerService.getLimitedPartner(
-        tokens,
-        ids.transactionId,
-        ids.limitedPartnerId
-      );
+      limitedPartner = await this.limitedPartnerService.getLimitedPartner(tokens, ids.transactionId, ids.limitedPartnerId);
     }
 
     if (PERSON_WITH_SIGNIFICANT_CONTROL_PAGES.has(pageType)) {
@@ -958,11 +897,7 @@ class AddressLookUpController extends AbstractController {
 
     const uiErrors = new UIErrors().setWebError("parameter", errorMessage);
 
-    const { generalPartner, limitedPartner, personWithSignificantControl } = await this.getResourcesData(
-      pageType,
-      tokens,
-      ids
-    );
+    const { generalPartner, limitedPartner, personWithSignificantControl } = await this.getResourcesData(pageType, tokens, ids);
 
     return response.render(
       super.templateName(pageRouting.currentUrl),
@@ -989,18 +924,18 @@ class AddressLookUpController extends AbstractController {
       );
     }
 
-    const { generalPartner, limitedPartner, personWithSignificantControl } = await this.getResourcesData(
-      pageType,
-      tokens,
-      ids
-    );
+    const { generalPartner, limitedPartner, personWithSignificantControl } = await this.getResourcesData(pageType, tokens, ids);
 
     const cacheById = this.cacheService.getDataFromCacheById(request.signedCookies, ids.transactionId);
     const { addressList } = await this.getAddressList(pageRouting, cacheById, tokens);
 
     return response.render(
       super.templateName(pageRouting.currentUrl),
-      super.makeProps(pageRouting, { limitedPartnership, generalPartner, limitedPartner, personWithSignificantControl, addressList }, uiErrors)
+      super.makeProps(
+        pageRouting,
+        { limitedPartnership, generalPartner, limitedPartner, personWithSignificantControl, addressList },
+        uiErrors
+      )
     );
   }
 }
