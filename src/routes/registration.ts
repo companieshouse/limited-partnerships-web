@@ -48,7 +48,8 @@ import {
   ADD_PERSON_WITH_SIGNIFICANT_CONTROL_PROTECTED_INDIVIDUAL_PERSON_CONFIRM_URL,
   ADD_NATURE_OF_CONTROL_INDIVIDUAL_URL,
   ADD_NATURE_OF_CONTROL_FIRM_URL,
-  ADD_NATURE_OF_CONTROL_TRUST_URL
+  ADD_NATURE_OF_CONTROL_TRUST_URL,
+  YOU_NEED_TO_REMOVE_PSCS_URL
 } from "../presentation/controller/registration/url";
 import RegistrationPageType from "../presentation/controller/registration/PageType";
 import registrationsRouting from "../presentation/controller/registration/Routing";
@@ -304,6 +305,11 @@ export const registrationEndpoints = (
   router.post(
     WILL_LIMITED_PARTNERSHIP_HAVE_PSC_URL,
     dependencies.personWithSignificantControlRegistrationController.sendHasPersonWithSignificantControl()
+  );
+
+  router.get(
+    YOU_NEED_TO_REMOVE_PSCS_URL,
+    dependencies.personWithSignificantControlRegistrationController.getPageRouting()
   );
 
   router.get(
