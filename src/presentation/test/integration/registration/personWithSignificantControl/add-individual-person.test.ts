@@ -338,6 +338,7 @@ describe("Add Person With Significant Control Individual Person Page", () => {
       ["day too long", "123", "1", "1976", "en", enTranslationText.errorMessages.dateOfBirth.dayInvalidLength],
       ["month too long", "1", "123", "1976", "en", enTranslationText.errorMessages.dateOfBirth.monthInvalidLength],
       ["year wrong length", "1", "1", "76", "en", enTranslationText.errorMessages.dateOfBirth.yearInvalidLength],
+      ["year >= 150 years ago", "1", "1", (new Date().getFullYear() - 150).toString(), "en", enTranslationText.errorMessages.dateOfBirth.incorrect],
 
       ["missing all", "", "", "", "cy", cyTranslationText.errorMessages.dateOfBirth.missing],
       ["day missing", "", "3", "1976", "cy", cyTranslationText.errorMessages.dateOfBirth.dayMissing],
@@ -351,7 +352,8 @@ describe("Add Person With Significant Control Individual Person Page", () => {
       ["in future", "1", "1", "2099", "cy", cyTranslationText.errorMessages.dateOfBirth.notInPast],
       ["day too long", "123", "1", "1976", "cy", cyTranslationText.errorMessages.dateOfBirth.dayInvalidLength],
       ["month too long", "1", "123", "1976", "cy", cyTranslationText.errorMessages.dateOfBirth.monthInvalidLength],
-      ["year wrong length", "1", "1", "76", "cy", cyTranslationText.errorMessages.dateOfBirth.yearInvalidLength]
+      ["year wrong length", "1", "1", "76", "cy", cyTranslationText.errorMessages.dateOfBirth.yearInvalidLength],
+      ["year >= 150 years ago", "1", "1", (new Date().getFullYear() - 150).toString(), "cy", cyTranslationText.errorMessages.dateOfBirth.incorrect]
     ];
 
     it.each(cases)(
