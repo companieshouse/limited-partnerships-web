@@ -117,6 +117,7 @@ describe("Update Capital Contribution Page", () => {
       } else {
         expect(res.text).toContain('type="text" value="Euro (EUR)"');
         expect(res.text).toContain("1500.00");
+        expect(res.text).toContain('value="MONEY" checked');
       }
     });
 
@@ -188,6 +189,43 @@ describe("Update Capital Contribution Page", () => {
       expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.valueRequired);
       expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.atLeastOneType);
     });
+
+    it.each([
+      ["no selection", undefined, false, false],
+      ["a different selection", "SHARES", false, true]
+    ])(
+      "should retain %s instead of saved contribution types after a validation error",
+      async (_description: string, submittedType: string | undefined, moneyChecked: boolean, sharesChecked: boolean) => {
+        const partner = new LimitedPartnerBuilder()
+          .withId(appDevDependencies.limitedPartnerGateway.limitedPartnerId)
+          .isPerson()
+          .withAppointmentId("AP123456")
+          .withContributionCurrencyType("GBP")
+          .withContributionCurrencyValue("1000.00")
+          .withContributionSubtypes(["MONEY"])
+          .build();
+        appDevDependencies.limitedPartnerGateway.feedLimitedPartners([partner]);
+
+        const res = await request(app)
+          .post(URL)
+          .send({
+            pageType: PostTransitionPageType.updateLimitedPartnerPersonCapitalContribution,
+            partnershipType: PartnershipType.LP,
+            contribution_currency_type: "Pound Sterling (GBP)",
+            contribution_currency_value: "",
+            contribution_sub_types: submittedType
+          });
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.valueRequired);
+        expect(res.text.includes('value="MONEY" checked')).toBe(moneyChecked);
+        expect(res.text.includes('value="SHARES" checked')).toBe(sharesChecked);
+        if (!submittedType) {
+          expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.atLeastOneType);
+          expect(res.text).not.toMatch(/<input\b(?=[^>]*name="contribution_sub_types")(?=[^>]*\bchecked\b)[^>]*>/);
+        }
+      }
+    );
 
     runUpdateCapitalContributionNotChangedTests({
       url: URL,
