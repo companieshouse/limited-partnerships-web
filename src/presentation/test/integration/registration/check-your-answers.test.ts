@@ -382,8 +382,8 @@ describe("Check Your Answers Page", () => {
     expect(res.text).toContain(translationText.nationalities.british);
     expect(res.text).toContain(countriesText.countries.unitedStates);
 
+    expect(res.text).toContain(translationText.checkYourAnswersPage.printPage);
     expect(res.text).toContain(toEscapedHtml(translationText.checkYourAnswersPage.warningMessage.registration.warning));
-    expect(res.text).not.toContain(translationText.checkYourAnswersPage.printPage);
   });
 
   it("should load the check your answers page with capital contribution data for limited partner person", async () => {
