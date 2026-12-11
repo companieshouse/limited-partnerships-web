@@ -34,7 +34,8 @@ import AddressLookUpPageType, {
   CHOOSE_PAGES,
   MANUAL_PAGES,
   isConfirmAddressPageType,
-  isManualAddressPageType
+  isManualAddressPageType,
+  LIMITED_PARTNERSHIP_CONFIRM_PAGES
 } from "./PageType";
 import { PageDefault, PageRouting, pageRoutingDefault } from "../PageRouting";
 import PageType from "../PageType";
@@ -92,7 +93,7 @@ class AddressLookUpController extends AbstractController {
 
         const cacheById = this.cacheService.getDataFromCacheById(request.signedCookies, ids.transactionId);
 
-        const { errors, redirectUrl } = this.validateAddress(cacheById, pageRouting);
+        const { errors, redirectUrl } = this.validateAddress(cacheById, pageRouting, limitedPartnership, response);
         if (errors?.hasErrors() && redirectUrl) {
           response.redirect(redirectUrl);
           return;
@@ -144,9 +145,16 @@ class AddressLookUpController extends AbstractController {
     };
   }
 
-  private validateAddress(cacheById: Record<string, any>, pageRouting: PageRouting): { errors: UIErrors; redirectUrl: string } {
+  private validateAddress(
+    cacheById: Record<string, any>,
+    pageRouting: PageRouting,
+    limitedPartnership: any,
+    response: Response
+  ): { errors: UIErrors; redirectUrl: string } {
     const addressCacheKey = pageRouting.data?.[AddressCacheKeys.addressCacheKey];
     const hasAddressInCache = addressCacheKey && cacheById?.[addressCacheKey];
+
+    const { nameEndingValidationContext } = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
 
     let errors: UIErrors | undefined;
     let redirectUrl: string = "";
@@ -155,9 +163,22 @@ class AddressLookUpController extends AbstractController {
       const address = cacheById[addressCacheKey];
       errors = this.addressService.runValidation(address);
 
-      if (isConfirmAddressPageType(pageRouting.pageType) && errors?.hasErrors()) {
-        redirectUrl = pageRouting.currentUrl.replace("confirm", "enter");
+      if (!errors?.hasErrors()) {
+        errors = this.addressService.isValidNameEndingAndCountry(address.country, nameEndingValidationContext, errors);
       }
+    }
+
+    if (!hasAddressInCache && (isConfirmAddressPageType(pageRouting.pageType) || isManualAddressPageType(pageRouting.pageType))) {
+      const country =
+        addressCacheKey === "registered_office_address"
+          ? limitedPartnership?.data?.registered_office_address?.country
+          : limitedPartnership?.data?.principal_place_of_business_address?.country;
+
+      errors = this.addressService.isValidNameEndingAndCountry(country, nameEndingValidationContext, errors);
+    }
+
+    if (isConfirmAddressPageType(pageRouting.pageType) && errors?.hasErrors()) {
+      redirectUrl = pageRouting.currentUrl.replace("confirm", "enter");
     }
 
     return { errors: errors ?? new UIErrors(), redirectUrl };
@@ -343,7 +364,8 @@ class AddressLookUpController extends AbstractController {
   ): AddressValidationContext {
     if (
       !LIMITED_PARTNERSHIP_POSTCODE_PAGES.has(pageRouting.pageType) &&
-      !LIMITED_PARTNERSHIP_MANUAL_PAGES.has(pageRouting.pageType)
+      !LIMITED_PARTNERSHIP_MANUAL_PAGES.has(pageRouting.pageType) &&
+      !LIMITED_PARTNERSHIP_CONFIRM_PAGES.has(pageRouting.pageType)
     ) {
       return {};
     }
@@ -356,7 +378,8 @@ class AddressLookUpController extends AbstractController {
 
     const isPrincipalPlaceOfBusiness =
       pageRouting.pageType === AddressLookUpPageType.postcodePrincipalPlaceOfBusinessAddress ||
-      pageRouting.pageType === AddressLookUpPageType.enterPrincipalPlaceOfBusinessAddress;
+      pageRouting.pageType === AddressLookUpPageType.enterPrincipalPlaceOfBusinessAddress ||
+      pageRouting.pageType === AddressLookUpPageType.confirmPrincipalPlaceOfBusinessAddress;
     const addressType = isPrincipalPlaceOfBusiness ? "principalPlaceOfBusiness" : "registeredOfficeAddress";
 
     return {
