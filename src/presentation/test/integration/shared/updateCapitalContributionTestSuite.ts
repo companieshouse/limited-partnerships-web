@@ -9,19 +9,61 @@ import { countOccurrences, toEscapedHtml } from "../../utils";
 import CompanyAppointmentBuilder from "../../builder/CompanyAppointmentBuilder";
 import LimitedPartnerBuilder from "../../builder/LimitedPartnerBuilder";
 
-type UpdateCapitalContributionNotChangedTestConfig = {
+type UpdateCapitalContributionTestConfig = {
   url: string;
   redirectUrl: string;
   pageType: string;
   isPerson: boolean;
 };
 
-export const runUpdateCapitalContributionNotChangedTests = ({
+export const runUpdateCapitalContributionTests = ({
   url,
   redirectUrl,
   pageType,
   isPerson
-}: UpdateCapitalContributionNotChangedTestConfig): void => {
+}: UpdateCapitalContributionTestConfig): void => {
+  describe("when re-rendering after a validation error", () => {
+    it.each([
+      ["no selection", undefined, false],
+      ["a different selection", "SHARES", true]
+    ])(
+      "should retain %s instead of saved contribution types",
+      async (_description: string, submittedType: string | undefined, sharesChecked: boolean) => {
+        const builder = new LimitedPartnerBuilder()
+          .withId(appDevDependencies.limitedPartnerGateway.limitedPartnerId)
+          .withAppointmentId("AP123456")
+          .withContributionCurrencyType("GBP")
+          .withContributionCurrencyValue("1000.00")
+          .withContributionSubtypes(["MONEY"]);
+        if (isPerson) {
+          builder.isPerson();
+        } else {
+          builder.isLegalEntity();
+        }
+        appDevDependencies.limitedPartnerGateway.feedLimitedPartners([builder.build()]);
+
+        const res = await request(app)
+          .post(url)
+          .send({
+            pageType,
+            partnershipType: PartnershipType.LP,
+            contribution_currency_type: "Pound Sterling (GBP)",
+            contribution_currency_value: "",
+            contribution_sub_types: submittedType
+          });
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.valueRequired);
+        expect(res.text).not.toContain('value="MONEY" checked');
+        expect(res.text.includes('value="SHARES" checked')).toBe(sharesChecked);
+        if (!submittedType) {
+          expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.atLeastOneType);
+          expect(res.text).not.toMatch(/<input\b(?=[^>]*name="contribution_sub_types")(?=[^>]*\bchecked\b)[^>]*>/);
+        }
+      }
+    );
+  });
+
   describe("when the capital contribution is compared with the appointment", () => {
     const appointmentSubTypes = ["MONEY", "LAND_OR_PROPERTY", "SHARES", "SERVICES_OR_GOODS", "ANY_OTHER_ASSET"];
     const unchangedData = {

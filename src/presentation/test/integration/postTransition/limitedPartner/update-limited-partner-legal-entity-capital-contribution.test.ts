@@ -27,7 +27,7 @@ import LimitedPartnerBuilder from "../../../builder/LimitedPartnerBuilder";
 import TransactionBuilder from "../../../builder/TransactionBuilder";
 import PostTransitionPageType from "../../../../controller/postTransition/pageType";
 import postTransitionRouting from "../../../../controller/postTransition/routing";
-import { runUpdateCapitalContributionNotChangedTests } from "../../shared/updateCapitalContributionNotChangedTestSuite";
+import { runUpdateCapitalContributionTests } from "../../shared/updateCapitalContributionTestSuite";
 
 describe("Update Capital Contribution Page", () => {
   const URL = getUrl(UPDATE_LIMITED_PARTNER_LEGAL_ENTITY_CAPITAL_CONTRIBUTION_URL);
@@ -161,44 +161,7 @@ describe("Update Capital Contribution Page", () => {
       expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.atLeastOneType);
     });
 
-    it.each([
-      ["no selection", undefined, false],
-      ["a different selection", "SHARES", true]
-    ])(
-      "should retain %s instead of saved contribution types after a validation error",
-      async (_description: string, submittedType: string | undefined, sharesChecked: boolean) => {
-        const partner = new LimitedPartnerBuilder()
-          .withId(appDevDependencies.limitedPartnerGateway.limitedPartnerId)
-          .isLegalEntity()
-          .withAppointmentId("AP123456")
-          .withContributionCurrencyType("GBP")
-          .withContributionCurrencyValue("1000.00")
-          .withContributionSubtypes(["MONEY"])
-          .build();
-        appDevDependencies.limitedPartnerGateway.feedLimitedPartners([partner]);
-
-        const res = await request(app)
-          .post(URL)
-          .send({
-            pageType: PostTransitionPageType.updateLimitedPartnerLegalEntityCapitalContribution,
-            partnershipType: PartnershipType.LP,
-            contribution_currency_type: "Pound Sterling (GBP)",
-            contribution_currency_value: "",
-            contribution_sub_types: submittedType
-          });
-
-        expect(res.status).toBe(200);
-        expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.valueRequired);
-        expect(res.text).not.toContain('value="MONEY" checked');
-        expect(res.text.includes('value="SHARES" checked')).toBe(sharesChecked);
-        if (!submittedType) {
-          expect(res.text).toContain(enTranslationText.errorMessages.capitalContribution.atLeastOneType);
-          expect(res.text).not.toMatch(/<input\b(?=[^>]*name="contribution_sub_types")(?=[^>]*\bchecked\b)[^>]*>/);
-        }
-      }
-    );
-
-    runUpdateCapitalContributionNotChangedTests({
+    runUpdateCapitalContributionTests({
       url: URL,
       redirectUrl: REDIRECT,
       pageType: PostTransitionPageType.updateLimitedPartnerLegalEntityCapitalContribution,
