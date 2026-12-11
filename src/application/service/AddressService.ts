@@ -106,16 +106,8 @@ class AddressService {
         return { address, errors: uiErrors };
       }
 
-      // check if the country is outside Wales for Welsh name endings
-      const country = ukAddresses[0].country;
-      const countryIsOutsideWales = ["England", "Northern Ireland", "Scotland"].includes(country);
-
-      if (
-        nameEndingValidationContext &&
-        countryIsOutsideWales &&
-        this.isWelshNameEndingOutsideWales(nameEndingValidationContext.nameEnding, country)
-      ) {
-        uiErrors.setWebError(this.postcodeFieldName, nameEndingValidationContext.errorMessage);
+      // is valid postcode country for name ending
+      if (!this.isValidPostcodeCountryForNameEnding(uiErrors, ukAddresses[0].country, nameEndingValidationContext)) {
         return { address, errors: uiErrors };
       }
 
@@ -188,6 +180,25 @@ class AddressService {
     }
 
     return isCorrectCountry;
+  }
+
+  private isValidPostcodeCountryForNameEnding(
+    uiErrors: UIErrors,
+    country: string,
+    nameEndingValidationContext?: NameEndingValidationContext
+  ): boolean {
+    const countryIsOutsideWales = ["England", "Northern Ireland", "Scotland"].includes(country);
+
+    if (
+      nameEndingValidationContext &&
+      countryIsOutsideWales &&
+      this.isWelshNameEndingOutsideWales(nameEndingValidationContext.nameEnding, country)
+    ) {
+      uiErrors.setWebError(this.postcodeFieldName, nameEndingValidationContext.errorMessage);
+      return false;
+    }
+
+    return true;
   }
 
   private getMatchingAddress(ukAddresses: Address[], postalCode: string, premises: string) {
