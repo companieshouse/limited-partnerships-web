@@ -308,13 +308,12 @@ class LimitedPartnerPostTransitionController extends PartnerController {
     const pageRouting = super.getRouting(postTransitionRouting, pageType, request);
 
     const { limitedPartnership, limitedPartner } = await this.getPartnershipAndPartnerEntity(tokens, ids);
-
     const { data: renderData } = this.buildPartnerErrorRenderData(
       pageType,
       pageRouting,
       limitedPartnership,
       limitedPartner,
-      request.body,
+      { ...request.body, contribution_sub_types: request.body.contribution_sub_types ?? [] },
       PartnerType.limitedPartner
     );
 
