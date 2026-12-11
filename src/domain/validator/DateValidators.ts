@@ -40,7 +40,7 @@ export const validateDate = (
   if (registrationDate) {
     rules.push(inPastOrToday, notBeforeRegistrationDate(registrationDate));
   } else if (dateFieldType === DATE_OF_BIRTH_FIELD) {
-    rules.push(validDob);
+    rules.push(inPast, validDob);
   } else {
     rules.push(inPast);
   }
@@ -191,7 +191,6 @@ const notBeforeRegistrationDate =
     };
 
 const validDob: DateRule = (parts) => {
-  console.log("validDob called with parts:", parts);
   const parsed = parseDateParts(parts);
   if (parsed === null) {
     return null;
