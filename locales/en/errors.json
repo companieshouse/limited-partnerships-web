@@ -85,7 +85,12 @@
 
                 "postcodeNotFound": "We cannot find this postcode. Enter a different one, or enter the address manually.",
                 "postcodeMissing": "Enter a postcode",
-                "postcodeInvalid": "Postcode must only include letters a to z, numbers and spaces"
+                "postcodeInvalid": "Postcode must only include letters a to z, numbers and spaces",
+
+                "postcodeInvalidForNameEnding": {
+                    "registeredOfficeAddress": "The partnership name contains a Welsh name ending, so its registered office address must be in Wales. Enter a Welsh address or change the name ending.",
+                    "principalPlaceOfBusiness": "The partnership name contains a Welsh name ending, so its principal place of business must be in Wales. Enter a Welsh address or change the name ending."
+                }
             },
 
             "territoryChoice": {

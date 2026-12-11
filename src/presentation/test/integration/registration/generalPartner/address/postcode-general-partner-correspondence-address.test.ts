@@ -1,4 +1,5 @@
 import request from "supertest";
+import { NameEndingType } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships/types";
 
 import app from "../../../app";
 import { appDevDependencies } from "../../../../../../config/dev-dependencies";
@@ -11,6 +12,7 @@ import {
 
 import AddressPageType from "../../../../../controller/addressLookUp/PageType";
 import GeneralPartnerBuilder, { generalPartnerLegalEntity } from "../../../../builder/GeneralPartnerBuilder";
+import LimitedPartnershipBuilder from "../../../../builder/LimitedPartnershipBuilder";
 import { enTranslationText, cyTranslationText } from "../../../../../../test/utils/locales";
 describe("Postcode general partner's correspondence address page", () => {
   const URL = getUrl(POSTCODE_GENERAL_PARTNER_CORRESPONDENCE_ADDRESS_URL);
@@ -89,6 +91,22 @@ describe("Postcode general partner's correspondence address page", () => {
   });
 
   describe("Post postcode general partner's correspondence address page", () => {
+    it("should allow an English postcode when the partnership has a Welsh name ending", async () => {
+      const limitedPartnership = new LimitedPartnershipBuilder()
+        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+        .withNameEnding(NameEndingType.PC)
+        .build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+      const res = await request(app).post(URL).send({
+        pageType: AddressPageType.postcodeGeneralPartnerCorrespondenceAddress,
+        postal_code: appDevDependencies.addressLookUpGateway.englandAddresses[0].postcode
+      });
+
+      expect(res.status).toBe(302);
+      expect(res.header.location).toBe(REDIRECT_URL);
+    });
+
     it("should validate the post code then redirect to the next page", async () => {
       const res = await request(app).post(URL).send({
         pageType: AddressPageType.postcodeGeneralPartnerCorrespondenceAddress,

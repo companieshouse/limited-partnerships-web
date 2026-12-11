@@ -1,4 +1,4 @@
-import { Address, Jurisdiction } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
+import { Address, Jurisdiction, NameEndingType } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
 
 import UIErrors from "../../domain/entities/UIErrors";
 import IAddressLookUpGateway from "../../domain/IAddressLookUpGateway";
@@ -6,8 +6,23 @@ import IAddressLookUpGateway from "../../domain/IAddressLookUpGateway";
 import { logger } from "../../utils";
 import AddressValidator from "../../domain/validator/Address";
 
+type NameEndingValidationContext = {
+  nameEnding: NameEndingType;
+  errorMessage: string;
+};
+
+export type AddressValidationContext = {
+  jurisdiction?: string;
+  nameEndingValidationContext?: NameEndingValidationContext;
+};
+
 class AddressService {
   private static readonly UK_COUNTRIES: Set<string> = new Set(["Scotland", "Northern Ireland", "England", "Wales"]);
+  private static readonly WELSH_NAME_ENDINGS: Set<NameEndingType> = new Set([
+    NameEndingType.PARTNERIAETH_CYFYNGEDIG,
+    NameEndingType.PC,
+    NameEndingType.P_DOT_C_DOT
+  ]);
   postcodeFieldName = "postal_code";
   validCharactersRegex =
     /^[-,.:; 0-9A-Z&@$£¥€'"«»?!/\\()[\]{}<>*=#%+ÀÁÂÃÄÅĀĂĄÆǼÇĆĈĊČÞĎÐÈÉÊËĒĔĖĘĚĜĞĠĢĤĦÌÍÎÏĨĪĬĮİĴĶĹĻĽĿŁÑŃŅŇŊÒÓÔÕÖØŌŎŐǾŒŔŖŘŚŜŞŠŢŤŦÙÚÛÜŨŪŬŮŰŲŴẀẂẄỲÝŶŸŹŻŽa-zſƒǺàáâãäåāăąæǽçćĉċčþďðèéêëēĕėęěĝģğġĥħìíîïĩīĭįĵķĺļľŀłñńņňŋòóôõöøōŏőǿœŕŗřśŝşšţťŧùúûüũūŭůűųŵẁẃẅỳýŷÿźżž]*$/;
@@ -31,15 +46,15 @@ class AddressService {
   public async isValidUKPostcodeAndHasAnAddress(
     opt: { access_token: string; refresh_token: string },
     postalCode: string,
-    premises?: string,
-    jurisdiction?: string
+    premises: string | undefined,
+    validationContext: AddressValidationContext
   ): Promise<{
     address: Address;
     errors?: UIErrors;
   }> {
     try {
       const uiErrors = new UIErrors();
-
+      const { jurisdiction, nameEndingValidationContext } = validationContext;
       const address: Address = this.createLookupAddress(postalCode, premises);
 
       // invalid characters premises
@@ -88,6 +103,11 @@ class AddressService {
 
       // is from correct country and jurisdiction
       if (!this.isFromCorrectCountry(uiErrors, ukAddresses, jurisdiction)) {
+        return { address, errors: uiErrors };
+      }
+
+      // is valid postcode country for name ending
+      if (!this.isValidPostcodeCountryForNameEnding(uiErrors, ukAddresses[0].country, nameEndingValidationContext)) {
         return { address, errors: uiErrors };
       }
 
@@ -148,10 +168,7 @@ class AddressService {
     } else if (jurisdiction === Jurisdiction.ENGLAND_AND_WALES && !IS_IN_ENGLAND && !IS_IN_WALES) {
       isCorrectCountry = false;
 
-      uiErrors.setWebError(
-        this.postcodeFieldName,
-        this.i18n.errorMessages.address.enterAddress.jurisdictionEnglandAndWales
-      );
+      uiErrors.setWebError(this.postcodeFieldName, this.i18n.errorMessages.address.enterAddress.jurisdictionEnglandAndWales);
     } else if (jurisdiction === Jurisdiction.SCOTLAND && !IS_IN_SCOTLAND) {
       isCorrectCountry = false;
 
@@ -159,13 +176,52 @@ class AddressService {
     } else if (jurisdiction === Jurisdiction.NORTHERN_IRELAND && !IS_IN_NORTHERN_IRELAND) {
       isCorrectCountry = false;
 
-      uiErrors.setWebError(
-        this.postcodeFieldName,
-        this.i18n.errorMessages.address.enterAddress.jurisdictionNorthernIreland
-      );
+      uiErrors.setWebError(this.postcodeFieldName, this.i18n.errorMessages.address.enterAddress.jurisdictionNorthernIreland);
     }
 
     return isCorrectCountry;
+  }
+
+  private isValidPostcodeCountryForNameEnding(
+    uiErrors: UIErrors,
+    country: string,
+    nameEndingValidationContext?: NameEndingValidationContext
+  ): boolean {
+    const countryIsOutsideWales = ["England", "Northern Ireland", "Scotland"].includes(country);
+
+    if (
+      nameEndingValidationContext &&
+      countryIsOutsideWales &&
+      this.isWelshNameEnding(nameEndingValidationContext.nameEnding)
+    ) {
+      uiErrors.setWebError(this.postcodeFieldName, nameEndingValidationContext.errorMessage);
+      return false;
+    }
+
+    return true;
+  }
+
+  public isValidNameEndingAndCountry(
+    country: string | undefined,
+    nameEndingValidationContext: NameEndingValidationContext | undefined,
+    uiErrors: UIErrors | undefined
+  ): UIErrors | undefined {
+    if (
+      country?.trim() &&
+      nameEndingValidationContext &&
+      this.isWelshNameEnding(nameEndingValidationContext.nameEnding) &&
+      country !== "Wales"
+    ) {
+      uiErrors ??= new UIErrors();
+
+      uiErrors.setWebError("country", nameEndingValidationContext.errorMessage);
+    }
+
+    return uiErrors;
+  }
+
+  private isWelshNameEnding(nameEnding: NameEndingType): boolean {
+    return AddressService.WELSH_NAME_ENDINGS.has(nameEnding);
   }
 
   private getMatchingAddress(ukAddresses: Address[], postalCode: string, premises: string) {
@@ -176,7 +232,6 @@ class AddressService {
     );
   }
 
-  // JURISDICTION AND COUNTRY VALIDATION
   public isValidJurisdictionAndCountry(
     jurisdiction: string,
     country: string,
