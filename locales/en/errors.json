@@ -140,7 +140,8 @@
             "notInPast": "Date of birth must be in the past",
             "dayInvalidLength": "Day must be 1 or 2 numbers",
             "monthInvalidLength": "Month must be 1 or 2 numbers",
-            "yearInvalidLength": "Year must be 4 numbers"
+            "yearInvalidLength": "Year must be 4 numbers",
+            "incorrect": "Enter a correct date of birth"
         },
 
         "ceaseDate": {

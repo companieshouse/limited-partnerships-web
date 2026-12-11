@@ -17,7 +17,7 @@ export enum DateErrorMessages {
   notInPast = "notInPast",
   notInPastOrToday = "notInPastOrToday",
   beforeRegistrationDate = "beforeRegistrationDate",
-  invalidDob = "invalidDob"
+  incorrect = "incorrect"
 }
 
 type DateErrorKey = keyof typeof DateErrorMessages;
@@ -191,9 +191,16 @@ const notBeforeRegistrationDate =
     };
 
 const validDob: DateRule = (parts) => {
-  const comparison = compareWithToday(parts);
+  console.log("validDob called with parts:", parts);
+  const parsed = parseDateParts(parts);
+  if (parsed === null) {
+    return null;
+  }
 
-  return comparison !== null && comparison < 150 ? null : DateErrorMessages.invalidDob;
+  const year = parsed.y;
+  const currentYear = new Date().getFullYear();
+
+  return currentYear - year < 150 ? null : DateErrorMessages.incorrect;
 };
 
 const firstFailure = (dateParts: DateParts, dateRules: DateRule[]): DateErrorKey | null => {
