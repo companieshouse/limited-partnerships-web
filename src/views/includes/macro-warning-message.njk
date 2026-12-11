@@ -1,6 +1,8 @@
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
 {% macro warningMessageRegistration(i18n, isScottishPartnership) %}
+  <h2 class='govuk-heading-m'>{{ i18n.checkYourAnswersPage.printPage }}</h2>
+
   {{ govukWarningText({
     text: i18n.checkYourAnswersPage.warningMessage.registration.warning,
     iconFallbackText: "Warning"
