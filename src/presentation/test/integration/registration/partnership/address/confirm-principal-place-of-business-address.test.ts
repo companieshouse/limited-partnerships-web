@@ -96,6 +96,7 @@ describe("Confirm Principal Place Of Business Address Page", () => {
       const limitedPartnership = new LimitedPartnershipBuilder()
         .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
         .withNameEnding(NameEndingType.PC)
+        .withRegisteredOfficeAddress(address)
         .build();
       appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
 

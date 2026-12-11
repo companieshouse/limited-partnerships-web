@@ -169,10 +169,7 @@ class AddressLookUpController extends AbstractController {
     }
 
     if (!hasAddressInCache && (isConfirmAddressPageType(pageRouting.pageType) || isManualAddressPageType(pageRouting.pageType))) {
-      const country =
-        addressCacheKey === "registered_office_address"
-          ? limitedPartnership?.data?.registered_office_address?.country
-          : limitedPartnership?.data?.principal_place_of_business_address?.country;
+      const country = limitedPartnership?.data?.[addressCacheKey]?.country;
 
       errors = this.addressService.isValidNameEndingAndCountry(country, nameEndingValidationContext, errors);
     }
@@ -377,9 +374,7 @@ class AddressLookUpController extends AbstractController {
     }
 
     const isPrincipalPlaceOfBusiness =
-      pageRouting.pageType === AddressLookUpPageType.postcodePrincipalPlaceOfBusinessAddress ||
-      pageRouting.pageType === AddressLookUpPageType.enterPrincipalPlaceOfBusinessAddress ||
-      pageRouting.pageType === AddressLookUpPageType.confirmPrincipalPlaceOfBusinessAddress;
+      pageRouting.data?.[AddressCacheKeys.addressCacheKey] === "principal_place_of_business_address";
     const addressType = isPrincipalPlaceOfBusiness ? "principalPlaceOfBusiness" : "registeredOfficeAddress";
 
     return {
@@ -543,7 +538,7 @@ class AddressLookUpController extends AbstractController {
             data
           );
         } else {
-          result = await this.limitedPartnershipService.sendPageData(tokens, ids.transactionId, ids.submissionId, pageType, data);
+          result = await this.handleSendLimitedPartnershipConfirmAddress(request, response, data);
         }
 
         if (result?.errors) {
@@ -597,6 +592,34 @@ class AddressLookUpController extends AbstractController {
         next(error);
       }
     };
+  }
+
+  private async handleSendLimitedPartnershipConfirmAddress(
+    request: Request,
+    response: Response,
+    data: Record<string, Address>
+  ): Promise<void | { errors?: UIErrors }> {
+    const { tokens, ids } = super.extract(request);
+    const pageType = super.extractPageTypeOrThrowError(request, AddressLookUpPageType);
+    const addressRouting = this.getAddressRouting(request.url);
+    const pageRouting = super.getRouting(addressRouting, pageType, request);
+    const address = data[pageRouting.data?.[AddressCacheKeys.addressCacheKey]];
+
+    const limitedPartnership = await this.limitedPartnershipService.getLimitedPartnership(
+      tokens,
+      ids.transactionId,
+      ids.submissionId
+    );
+
+    const { nameEndingValidationContext } = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
+
+    const errors = this.addressService.isValidNameEndingAndCountry(address.country, nameEndingValidationContext, undefined);
+
+    if (errors?.hasErrors()) {
+      return { errors };
+    }
+
+    return this.limitedPartnershipService.sendPageData(tokens, ids.transactionId, ids.submissionId, pageType, data);
   }
 
   generalPartnerUsualResidentialaddressChoice() {

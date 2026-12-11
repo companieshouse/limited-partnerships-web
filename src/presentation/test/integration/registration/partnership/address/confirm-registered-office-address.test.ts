@@ -18,9 +18,75 @@ import { enTranslationText } from "../../../../../../test/utils/locales";
 import app from "../../../app";
 import LimitedPartnershipBuilder from "../../../../builder/LimitedPartnershipBuilder";
 import { getUrl, setLocalesEnabled, toEscapedHtml } from "../../../../utils";
+import AddressPageType from "../../../../../controller/addressLookUp/PageType";
 
 it("should run confirm registered office address tests for registration journey", () => {
   expect(CONFIRM_REGISTERED_OFFICE_ADDRESS_URL).toContain("registration");
+});
+
+describe.each([
+  [
+    "registered office",
+    CONFIRM_REGISTERED_OFFICE_ADDRESS_URL,
+    AddressPageType.confirmRegisteredOfficeAddress,
+    "registered_office_address",
+    "registeredOfficeAddress"
+  ],
+  [
+    "principal place of business",
+    CONFIRM_PRINCIPAL_PLACE_OF_BUSINESS_ADDRESS_URL,
+    AddressPageType.confirmPrincipalPlaceOfBusinessAddress,
+    "principal_place_of_business_address",
+    "principalPlaceOfBusiness"
+  ]
+])("POST Welsh name ending on confirm %s", (_description, url, pageType, addressKey, errorKey) => {
+  const address = {
+    postal_code: "CF10 1AA",
+    premises: "4",
+    address_line_1: "High Street",
+    address_line_2: "",
+    locality: "Cardiff",
+    country: "Wales"
+  };
+
+  beforeEach(() => {
+    setLocalesEnabled(false);
+    appDevDependencies.cacheRepository.feedCache(null);
+  });
+
+  it("rejects a submitted English address without saving it", async () => {
+    const limitedPartnership = new LimitedPartnershipBuilder()
+      .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+      .withNameEnding(NameEndingType.PC)
+      .withRegisteredOfficeAddress(address)
+      .withPrincipalPlaceOfBusinessAddress(address)
+      .build();
+    appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+    const res = await request(app).post(getUrl(url)).send({
+      pageType,
+      address: JSON.stringify({ ...address, country: "England" })
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(toEscapedHtml(
+      enTranslationText.errorMessages.address.postcodeLookup.postcodeInvalidForNameEnding[errorKey]
+    ));
+    expect(appDevDependencies.limitedPartnershipGateway.limitedPartnerships[0].data[addressKey].country).toBe("Wales");
+  });
+
+  it("saves a submitted Welsh address", async () => {
+    const limitedPartnership = new LimitedPartnershipBuilder()
+      .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+      .withNameEnding(NameEndingType.PC)
+      .build();
+    appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+    const res = await request(app).post(getUrl(url)).send({ pageType, address: JSON.stringify(address) });
+
+    expect(res.status).toBe(302);
+    expect(appDevDependencies.limitedPartnershipGateway.limitedPartnerships[0].data[addressKey].country).toBe("Wales");
+  });
 });
 
 runConfirmRegisteredOfficeAddressTests({
@@ -53,6 +119,7 @@ describe("Welsh name ending on confirm registered office address", () => {
     const limitedPartnership = new LimitedPartnershipBuilder()
       .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
       .withNameEnding(NameEndingType.PC)
+      .withPrincipalPlaceOfBusinessAddress(address)
       .build();
     appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
 
