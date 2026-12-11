@@ -192,21 +192,13 @@ class AddressService {
     if (
       nameEndingValidationContext &&
       countryIsOutsideWales &&
-      this.isWelshNameEndingOutsideWales(nameEndingValidationContext.nameEnding, country)
+      this.isWelshNameEnding(nameEndingValidationContext.nameEnding)
     ) {
       uiErrors.setWebError(this.postcodeFieldName, nameEndingValidationContext.errorMessage);
       return false;
     }
 
     return true;
-  }
-
-  private getMatchingAddress(ukAddresses: Address[], postalCode: string, premises: string) {
-    return ukAddresses.find(
-      (ukAddress) =>
-        ukAddress.postal_code.replace(/\s+/g, "").toLowerCase() === postalCode.replace(/\s+/g, "").toLowerCase() &&
-        ukAddress.premises.toLowerCase() === premises.toLowerCase()
-    );
   }
 
   public isValidNameEndingAndCountry(
@@ -217,7 +209,8 @@ class AddressService {
     if (
       country?.trim() &&
       nameEndingValidationContext &&
-      this.isWelshNameEndingOutsideWales(nameEndingValidationContext.nameEnding, country.trim())
+      this.isWelshNameEnding(nameEndingValidationContext.nameEnding) &&
+      country !== "Wales"
     ) {
       uiErrors ??= new UIErrors();
 
@@ -227,8 +220,16 @@ class AddressService {
     return uiErrors;
   }
 
-  private isWelshNameEndingOutsideWales(nameEnding: NameEndingType, country: string): boolean {
-    return AddressService.WELSH_NAME_ENDINGS.has(nameEnding) && country !== "Wales";
+  private isWelshNameEnding(nameEnding: NameEndingType): boolean {
+    return AddressService.WELSH_NAME_ENDINGS.has(nameEnding);
+  }
+
+  private getMatchingAddress(ukAddresses: Address[], postalCode: string, premises: string) {
+    return ukAddresses.find(
+      (ukAddress) =>
+        ukAddress.postal_code.replace(/\s+/g, "").toLowerCase() === postalCode.replace(/\s+/g, "").toLowerCase() &&
+        ukAddress.premises.toLowerCase() === premises.toLowerCase()
+    );
   }
 
   public isValidJurisdictionAndCountry(
