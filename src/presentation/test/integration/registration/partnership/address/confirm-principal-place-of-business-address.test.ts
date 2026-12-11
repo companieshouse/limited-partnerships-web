@@ -149,6 +149,50 @@ describe("Confirm Principal Place Of Business Address Page", () => {
   });
 
   describe("POST Confirm Principal Place Of Business Address Page", () => {
+    const welshAddress = {
+      postal_code: "CF10 1AA",
+      premises: "4",
+      address_line_1: "High Street",
+      address_line_2: "",
+      locality: "Cardiff",
+      country: "Wales"
+    };
+
+    it("should redirect to manual entry for a submitted English address with a Welsh name ending", async () => {
+      appDevDependencies.cacheRepository.feedCache(null);
+      const limitedPartnership = new LimitedPartnershipBuilder()
+        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+        .withNameEnding(NameEndingType.PC)
+        .withPrincipalPlaceOfBusinessAddress(welshAddress)
+        .build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+      const res = await request(app).post(URL).send({
+        pageType: AddressPageType.confirmPrincipalPlaceOfBusinessAddress,
+        address: JSON.stringify({ ...welshAddress, country: "England" })
+      });
+
+      expect(res.status).toBe(302);
+      expect(res.header.location).toBe(getUrl(ENTER_PRINCIPAL_PLACE_OF_BUSINESS_ADDRESS_URL));
+    });
+
+    it("should save a submitted Welsh address with a Welsh name ending", async () => {
+      const limitedPartnership = new LimitedPartnershipBuilder()
+        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+        .withNameEnding(NameEndingType.PC)
+        .build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+      const res = await request(app).post(URL).send({
+        pageType: AddressPageType.confirmPrincipalPlaceOfBusinessAddress,
+        address: JSON.stringify(welshAddress)
+      });
+
+      expect(res.status).toBe(302);
+      expect(appDevDependencies.limitedPartnershipGateway.limitedPartnerships[0].data.principal_place_of_business_address?.country)
+        .toBe("Wales");
+    });
+
     it("should redirect to the next page - type is not PFLP or SPFLP", async () => {
       const res = await request(app).post(URL).send(body);
 

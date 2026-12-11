@@ -538,7 +538,12 @@ class AddressLookUpController extends AbstractController {
             data
           );
         } else {
-          result = await this.handleSendLimitedPartnershipConfirmAddress(request, response, data);
+          const errors = await this.handleLimitedPartnershipSpecificAddressValidation(request, response, data);
+          if (errors?.hasErrors()) {
+            return response.redirect(pageRouting.currentUrl.replace("confirm", "enter"));
+          }
+
+          result = await this.limitedPartnershipService.sendPageData(tokens, ids.transactionId, ids.submissionId, pageType, data);
         }
 
         if (result?.errors) {
@@ -594,11 +599,11 @@ class AddressLookUpController extends AbstractController {
     };
   }
 
-  private async handleSendLimitedPartnershipConfirmAddress(
+  private async handleLimitedPartnershipSpecificAddressValidation(
     request: Request,
     response: Response,
     data: Record<string, Address>
-  ): Promise<void | { errors?: UIErrors }> {
+  ): Promise<UIErrors | undefined> {
     const { tokens, ids } = super.extract(request);
     const pageType = super.extractPageTypeOrThrowError(request, AddressLookUpPageType);
     const addressRouting = this.getAddressRouting(request.url);
@@ -613,13 +618,7 @@ class AddressLookUpController extends AbstractController {
 
     const { nameEndingValidationContext } = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
 
-    const errors = this.addressService.isValidNameEndingAndCountry(address.country, nameEndingValidationContext, undefined);
-
-    if (errors?.hasErrors()) {
-      return { errors };
-    }
-
-    return this.limitedPartnershipService.sendPageData(tokens, ids.transactionId, ids.submissionId, pageType, data);
+    return this.addressService.isValidNameEndingAndCountry(address.country, nameEndingValidationContext, undefined);
   }
 
   generalPartnerUsualResidentialaddressChoice() {
