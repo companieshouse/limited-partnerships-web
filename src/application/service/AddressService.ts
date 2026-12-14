@@ -189,11 +189,7 @@ class AddressService {
   ): boolean {
     const countryIsOutsideWales = ["England", "Northern Ireland", "Scotland"].includes(country);
 
-    if (
-      nameEndingValidationContext &&
-      countryIsOutsideWales &&
-      this.isWelshNameEnding(nameEndingValidationContext.nameEnding)
-    ) {
+    if (nameEndingValidationContext && countryIsOutsideWales && this.isWelshNameEnding(nameEndingValidationContext.nameEnding)) {
       uiErrors.setWebError(this.postcodeFieldName, nameEndingValidationContext.errorMessage);
       return false;
     }
@@ -201,7 +197,7 @@ class AddressService {
     return true;
   }
 
-  public isValidNameEndingAndCountry(
+  public validateNameEndingAndCountry(
     country: string | undefined,
     nameEndingValidationContext: NameEndingValidationContext | undefined,
     uiErrors: UIErrors | undefined

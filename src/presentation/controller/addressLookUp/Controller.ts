@@ -164,14 +164,14 @@ class AddressLookUpController extends AbstractController {
       errors = this.addressService.runValidation(address);
 
       if (!errors?.hasErrors()) {
-        errors = this.addressService.isValidNameEndingAndCountry(address.country, nameEndingValidationContext, errors);
+        errors = this.addressService.validateNameEndingAndCountry(address.country, nameEndingValidationContext, errors);
       }
     }
 
     if (!hasAddressInCache && (isConfirmAddressPageType(pageRouting.pageType) || isManualAddressPageType(pageRouting.pageType))) {
       const country = limitedPartnership?.data?.[addressCacheKey]?.country;
 
-      errors = this.addressService.isValidNameEndingAndCountry(country, nameEndingValidationContext, errors);
+      errors = this.addressService.validateNameEndingAndCountry(country, nameEndingValidationContext, errors);
     }
 
     if (isConfirmAddressPageType(pageRouting.pageType) && errors?.hasErrors()) {
@@ -445,7 +445,7 @@ class AddressLookUpController extends AbstractController {
           );
           const validationContext = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
           if (!errors?.getErrors().country) {
-            errors = this.addressService.isValidNameEndingAndCountry(
+            errors = this.addressService.validateNameEndingAndCountry(
               country,
               validationContext.nameEndingValidationContext,
               errors
@@ -618,7 +618,7 @@ class AddressLookUpController extends AbstractController {
 
     const { nameEndingValidationContext } = this.getAddressValidationContext(pageRouting, limitedPartnership, response);
 
-    return this.addressService.isValidNameEndingAndCountry(address.country, nameEndingValidationContext, undefined);
+    return this.addressService.validateNameEndingAndCountry(address.country, nameEndingValidationContext, undefined);
   }
 
   generalPartnerUsualResidentialaddressChoice() {
