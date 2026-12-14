@@ -1,6 +1,6 @@
 import request from "supertest";
 import { UKAddress } from "@companieshouse/api-sdk-node/dist/services/postcode-lookup";
-import { Jurisdiction } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships/types";
+import { Jurisdiction, NameEndingType } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships/types";
 
 import app from "../../../app";
 import { appDevDependencies } from "../../../../../../config/dev-dependencies";
@@ -71,6 +71,64 @@ describe("Postcode Principal Place Of Business Address Page", () => {
   });
 
   describe("Post postcode", () => {
+    it.each([NameEndingType.PARTNERIAETH_CYFYNGEDIG, NameEndingType.PC, NameEndingType.P_DOT_C_DOT])(
+      "should reject an English postcode with Welsh name ending %s",
+      async (nameEnding) => {
+        const limitedPartnership = new LimitedPartnershipBuilder()
+          .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+          .withNameEnding(nameEnding)
+          .build();
+        appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+        const res = await request(app).post(URL).send({
+          pageType: AddressPageType.postcodePrincipalPlaceOfBusinessAddress,
+          postal_code: addresses[0].postcode
+        });
+
+        expect(res.status).toBe(200);
+        const messages = enTranslationText.errorMessages.address.postcodeLookup;
+        expect(res.text).toContain(toEscapedHtml(messages.postcodeInvalidForNameEnding.principalPlaceOfBusiness));
+        expect(appDevDependencies.cacheRepository.cache).toEqual(null);
+      }
+    );
+
+    it.each([
+      ["Welsh", "walesAddresses"],
+      ["border", "borderAddresses"]
+    ])("should allow a %s postcode with a Welsh name ending", async (_description, addressListKey) => {
+      const limitedPartnership = new LimitedPartnershipBuilder()
+        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+        .withNameEnding(NameEndingType.PC)
+        .build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+      const res = await request(app).post(URL).send({
+        pageType: AddressPageType.postcodePrincipalPlaceOfBusinessAddress,
+        postal_code: appDevDependencies.addressLookUpGateway[addressListKey][0].postcode
+      });
+
+      expect(res.status).toBe(302);
+      expect(res.header.location).toBe(REDIRECT_URL);
+    });
+
+    it("should use the Welsh translation for the name-ending error", async () => {
+      setLocalesEnabled(true);
+      const limitedPartnership = new LimitedPartnershipBuilder()
+        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+        .withNameEnding(NameEndingType.PC)
+        .build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+      const res = await request(app).post(`${URL}?lang=cy`).send({
+        pageType: AddressPageType.postcodePrincipalPlaceOfBusinessAddress,
+        postal_code: addresses[0].postcode
+      });
+
+      expect(res.status).toBe(200);
+      const messages = cyTranslationText.errorMessages.address.postcodeLookup;
+      expect(res.text).toContain(toEscapedHtml(messages.postcodeInvalidForNameEnding.principalPlaceOfBusiness));
+    });
+
     it("should validate the post code then redirect to the next page", async () => {
       const res = await request(app).post(URL).send({
         pageType: AddressPageType.postcodePrincipalPlaceOfBusinessAddress,

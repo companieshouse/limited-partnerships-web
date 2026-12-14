@@ -1,4 +1,5 @@
 import request from "supertest";
+import { NameEndingType } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships/types";
 
 import app from "../../../app";
 import { appDevDependencies } from "../../../../../../config/dev-dependencies";
@@ -18,6 +19,7 @@ import GeneralPartnerBuilder, {
   generalPartnerPerson
 } from "../../../../builder/GeneralPartnerBuilder";
 import TransactionGeneralPartner from "../../../../../../domain/entities/TransactionGeneralPartner";
+import LimitedPartnershipBuilder from "../../../../builder/LimitedPartnershipBuilder";
 import { enTranslationText, cyTranslationText } from "../../../../../../test/utils/locales";
 describe("Enter Correspondence Address Page", () => {
   const URL = getUrl(ENTER_GENERAL_PARTNER_CORRESPONDENCE_ADDRESS_URL);
@@ -105,6 +107,22 @@ describe("Enter Correspondence Address Page", () => {
   });
 
   describe("POST Enter general partners correspondence address Page", () => {
+    it("should allow an English address when the partnership has a Welsh name ending", async () => {
+      const limitedPartnership = new LimitedPartnershipBuilder()
+        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+        .withNameEnding(NameEndingType.PC)
+        .build();
+      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+      const res = await request(app).post(URL).send({
+        pageType: AddressPageType.enterGeneralPartnerCorrespondenceAddress,
+        ...limitedPartnership.data?.registered_office_address
+      });
+
+      expect(res.status).toBe(302);
+      expect(res.header.location).toBe(redirectUrl);
+    });
+
     it("should redirect and add entered address to the cache", async () => {
       appDevDependencies.addressLookUpGateway.setError(false);
       appDevDependencies.cacheRepository.feedCache({

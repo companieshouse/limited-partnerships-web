@@ -96,6 +96,11 @@ export const LIMITED_PARTNERSHIP_MANUAL_PAGES: Set<PageType | PageDefault> = new
   AddressPageType.enterPrincipalPlaceOfBusinessAddress
 ]);
 
+export const LIMITED_PARTNERSHIP_CONFIRM_PAGES: Set<PageType | PageDefault> = new Set([
+  AddressPageType.confirmRegisteredOfficeAddress,
+  AddressPageType.confirmPrincipalPlaceOfBusinessAddress
+]);
+
 export const MANUAL_PAGES: Set<PageType | PageDefault> = new Set([
   ...LIMITED_PARTNERSHIP_MANUAL_PAGES,
   AddressPageType.enterGeneralPartnerUsualResidentialAddress,

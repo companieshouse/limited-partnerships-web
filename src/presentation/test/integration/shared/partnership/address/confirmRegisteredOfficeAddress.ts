@@ -49,6 +49,26 @@ export const runConfirmRegisteredOfficeAddressTests = (config: ConfirmRegistered
     });
 
     describe("GET Confirm Registered Office Address Page", () => {
+      it("should redirect to manual address entry if the country is missing", async () => {
+        appDevDependencies.cacheRepository.feedCache({
+          [appDevDependencies.transactionGateway.transactionId]: {
+            registered_office_address: {
+              postal_code: "SY1 1EB",
+              premises: "10",
+              address_line_1: "ST MARYS STREET",
+              address_line_2: "",
+              locality: "SHREWSBURY",
+              country: ""
+            }
+          }
+        });
+
+        const res = await request(app).get(URL);
+
+        expect(res.status).toBe(302);
+        expect(res.header.location).toBe(getUrl(config.enterAddressUrl));
+      });
+
       it.each([
         ["en", enTranslationText],
         ["cy", cyTranslationText]

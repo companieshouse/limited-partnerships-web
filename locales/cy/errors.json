@@ -85,7 +85,12 @@
 
                 "postcodeNotFound": "WELSH - We cannot find this postcode. Enter a different one, or enter the address manually.",
                 "postcodeMissing": "WELSH - Enter a postcode",
-                "postcodeInvalid": "WELSH - Postcode must only include letters a to z, numbers and spaces"
+                "postcodeInvalid": "WELSH - Postcode must only include letters a to z, numbers and spaces",
+
+                "postcodeInvalidForNameEnding": {
+                    "registeredOfficeAddress": "WELSH - The partnership name contains a Welsh name ending, so its registered office address must be in Wales. Enter a Welsh address or change the name ending.",
+                    "principalPlaceOfBusiness": "WELSH - The partnership name contains a Welsh name ending, so its principal place of business must be in Wales. Enter a Welsh address or change the name ending."
+                }
             },
 
             "territoryChoice": {
