@@ -191,15 +191,15 @@ const notBeforeRegistrationDate =
     };
 
 const validDob: DateRule = (parts) => {
-  const parsed = parseDateParts(parts);
-  if (parsed === null) {
+  const dob = utcMidnightFromDateParts(parts);
+  if (dob === null) {
     return null;
   }
 
-  const year = parsed.y;
-  const currentYear = new Date().getFullYear();
+  const now = new Date();
+  const cutOff = Date.UTC(now.getFullYear() - 150, now.getMonth(), now.getDate());
 
-  return currentYear - year < 150 ? null : DateErrorMessages.incorrect;
+  return dob >= cutOff ? null : DateErrorMessages.incorrect;
 };
 
 const firstFailure = (dateParts: DateParts, dateRules: DateRule[]): DateErrorKey | null => {
