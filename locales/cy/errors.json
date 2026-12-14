@@ -142,7 +142,7 @@
             "dayInvalidLength": "WELSH - Day must be 1 or 2 numbers",
             "monthInvalidLength": "WELSH - Month must be 1 or 2 numbers",
             "yearInvalidLength": "WELSH - Year must be 4 numbers",
-            "incorrect": "WELSH - Enter a correct date of birth"
+            "dateTooFarInThePast": "WELSH - Enter a correct date of birth"
         },
 
         "ceaseDate": {

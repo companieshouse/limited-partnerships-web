@@ -407,7 +407,7 @@ export const runAddGeneralPartnerPersonTests = (config: AddGeneralPartnerPersonT
         }
       );
 
-      it("should return a validation error when date of birth is >=150 years ago", async () => {
+      it("should return a validation error when date of birth is >150 years ago", async () => {
         const res = await request(app)
           .post(getUrl(config.url))
           .send({
@@ -415,11 +415,11 @@ export const runAddGeneralPartnerPersonTests = (config: AddGeneralPartnerPersonT
             ...generalPartner.data,
             "date_of_birth-day": "01",
             "date_of_birth-month": "01",
-            "date_of_birth-year": (new Date().getFullYear() - 150).toString()
+            "date_of_birth-year": (new Date().getFullYear() - 151).toString()
           });
 
         expect(res.status).toBe(200);
-        expect(res.text).toContain(toEscapedHtml(enTranslationText.errorMessages.dateOfBirth.incorrect));
+        expect(res.text).toContain(toEscapedHtml(enTranslationText.errorMessages.dateOfBirth.dateTooFarInThePast));
       });
     });
 

@@ -484,7 +484,7 @@ export const runAddLimitedPartnerPersonTests = (config: AddLimitedPartnerPersonT
         ["English", "en", enTranslationText],
         ["Welsh", "cy", cyTranslationText]
       ])(
-        "should return a validation error when date of birth is >=150 years ago (%s)",
+        "should return a validation error when date of birth is >150 years ago (%s)",
         async (_language, lang, errorsText) => {
           const res = await request(app)
             .post(`${getUrl(config.url)}?lang=${lang}`)
@@ -492,11 +492,11 @@ export const runAddLimitedPartnerPersonTests = (config: AddLimitedPartnerPersonT
               ...validPageData,
               "date_of_birth-day": "01",
               "date_of_birth-month": "01",
-              "date_of_birth-year": (new Date().getFullYear() - 150).toString()
+              "date_of_birth-year": (new Date().getFullYear() - 151).toString()
             });
 
           expect(res.status).toBe(200);
-          expect(res.text).toContain(toEscapedHtml(errorsText.errorMessages.dateOfBirth.incorrect));
+          expect(res.text).toContain(toEscapedHtml(errorsText.errorMessages.dateOfBirth.dateTooFarInThePast));
         }
       );
     });

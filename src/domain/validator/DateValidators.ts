@@ -17,7 +17,7 @@ export enum DateErrorMessages {
   notInPast = "notInPast",
   notInPastOrToday = "notInPastOrToday",
   beforeRegistrationDate = "beforeRegistrationDate",
-  incorrect = "incorrect"
+  dateTooFarInThePast = "dateTooFarInThePast"
 }
 
 type DateErrorKey = keyof typeof DateErrorMessages;
@@ -199,7 +199,7 @@ const validDob: DateRule = (parts) => {
   const now = new Date();
   const cutOff = Date.UTC(now.getFullYear() - 150, now.getMonth(), now.getDate());
 
-  return dob >= cutOff ? null : DateErrorMessages.incorrect;
+  return dob >= cutOff ? null : DateErrorMessages.dateTooFarInThePast;
 };
 
 const firstFailure = (dateParts: DateParts, dateRules: DateRule[]): DateErrorKey | null => {
