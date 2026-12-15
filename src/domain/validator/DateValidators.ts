@@ -1,3 +1,4 @@
+import { DATE_OF_BIRTH_FIELD } from "../../config/constants";
 import UIErrors from "../entities/UIErrors";
 
 export enum DateErrorMessages {
@@ -15,7 +16,8 @@ export enum DateErrorMessages {
   invalid = "invalid",
   notInPast = "notInPast",
   notInPastOrToday = "notInPastOrToday",
-  beforeRegistrationDate = "beforeRegistrationDate"
+  beforeRegistrationDate = "beforeRegistrationDate",
+  dateTooFarInThePast = "dateTooFarInThePast"
 }
 
 type DateErrorKey = keyof typeof DateErrorMessages;
@@ -37,6 +39,8 @@ export const validateDate = (
 
   if (registrationDate) {
     rules.push(inPastOrToday, notBeforeRegistrationDate(registrationDate));
+  } else if (dateFieldType === DATE_OF_BIRTH_FIELD) {
+    rules.push(inPast, validDob);
   } else {
     rules.push(inPast);
   }
@@ -185,6 +189,18 @@ const notBeforeRegistrationDate =
 
       return entered < registration ? DateErrorMessages.beforeRegistrationDate : null;
     };
+
+const validDob: DateRule = (parts) => {
+  const dob = utcMidnightFromDateParts(parts);
+  if (dob === null) {
+    return null;
+  }
+
+  const now = new Date();
+  const cutOff = Date.UTC(now.getFullYear() - 150, now.getMonth(), now.getDate());
+
+  return dob >= cutOff ? null : DateErrorMessages.dateTooFarInThePast;
+};
 
 const firstFailure = (dateParts: DateParts, dateRules: DateRule[]): DateErrorKey | null => {
   for (const rule of dateRules) {
