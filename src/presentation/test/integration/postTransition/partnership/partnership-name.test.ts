@@ -27,83 +27,150 @@ describe("Name Page", () => {
   });
 
   describe("Get Name Page", () => {
+    it.each([
+      {
+        lang: "en",
+        partnershipType: PartnershipType.LP,
+        expectedText: enTranslationText.partnership.namePage,
+        exclude: ["privateFund", "scottish"]
+      },
+      {
+        lang: "en",
+        partnershipType: PartnershipType.PFLP,
+        expectedText: enTranslationText.partnership.namePage.privateFund,
+        exclude: ["scottish", "nameEnding"]
+      },
+      {
+        lang: "en",
+        partnershipType: PartnershipType.SLP,
+        expectedText: enTranslationText.partnership.namePage.scottish,
+        exclude: []
+      },
+      {
+        lang: "en",
+        partnershipType: PartnershipType.SPFLP,
+        expectedText: enTranslationText.partnership.namePage.privateFund.scottish,
+        exclude: []
+      },
+      {
+        lang: "cy",
+        partnershipType: PartnershipType.LP,
+        expectedText: cyTranslationText.partnership.namePage,
+        exclude: ["privateFund", "scottish"]
+      },
+      {
+        lang: "cy",
+        partnershipType: PartnershipType.PFLP,
+        expectedText: cyTranslationText.partnership.namePage.privateFund,
+        exclude: ["scottish", "nameEnding"]
+      },
+      {
+        lang: "cy",
+        partnershipType: PartnershipType.SLP,
+        expectedText: cyTranslationText.partnership.namePage.scottish,
+        exclude: []
+      },
+      {
+        lang: "cy",
+        partnershipType: PartnershipType.SPFLP,
+        expectedText: cyTranslationText.partnership.namePage.privateFund.scottish,
+        exclude: []
+      }
+    ])(
+      "should load page with $lang text for $partnershipType partnership type",
+      async ({ lang, partnershipType, expectedText, exclude }) => {
+        setLocalesEnabled(true);
+
+        const translationText = lang === "cy" ? cyTranslationText : enTranslationText;
+
+        let jurisdiction;
+
+        if (partnershipType === PartnershipType.LP || partnershipType === PartnershipType.PFLP) {
+          jurisdiction = Jurisdiction.ENGLAND_AND_WALES;
+        } else {
+          jurisdiction = Jurisdiction.SCOTLAND;
+        }
+
+        const companyProfile = new CompanyProfileBuilder().withSubtype(partnershipType).withJurisdiction(jurisdiction).build();
+        appDevDependencies.companyGateway.feedCompanyProfile(companyProfile.data);
+
+        const res = await request(app).get(`${URL}?lang=${lang}`);
+
+        expect(res.status).toBe(200);
+        expect(countOccurrences(res.text, translationText.serviceName.updateLimitedPartnershipName)).toBe(2);
+        expect(res.text).toContain(
+          `${expectedText.title} - ${translationText.serviceName.updateLimitedPartnershipName} - GOV.UK`
+        );
+        testTranslations(res.text, expectedText, exclude);
+
+        expect(res.text).toContain(`${companyProfile?.data?.companyName} (${companyProfile?.data?.companyNumber})`);
+        expect(res.text).toContain(customerFeedbackUrlMap.updateLimitedPartnershipName);
+        expect(res.text).toContain(BACK_LINK);
+        expect(res.text).toContain('data-event-id="guidance-on-choosing-a-name"');
+
+        expect(res.text).toContain(translationText.buttons.continue);
+      }
+    );
 
     it.each([
-      [PartnershipType.LP, cyTranslationText.partnership.namePage, ["privateFund", "scottish"]],
-      [PartnershipType.PFLP, cyTranslationText.partnership.namePage.privateFund, ["scottish", "nameEnding"]],
-      [PartnershipType.SLP, cyTranslationText.partnership.namePage.scottish, []],
-      [PartnershipType.SPFLP, cyTranslationText.partnership.namePage.privateFund.scottish, []]
-    ])("should load the name page with Welsh text", async (partnershipType: PartnershipType, expected, exclude) => {
-      setLocalesEnabled(true);
+      [PartnershipType.LP, Jurisdiction.ENGLAND_AND_WALES],
+      [PartnershipType.LP, Jurisdiction.NORTHERN_IRELAND],
+      [PartnershipType.PFLP, Jurisdiction.ENGLAND_AND_WALES],
+      [PartnershipType.PFLP, Jurisdiction.NORTHERN_IRELAND],
+      [PartnershipType.SLP, Jurisdiction.SCOTLAND],
+      [PartnershipType.SPFLP, Jurisdiction.SCOTLAND]
+    ])(
+      "should show the correct list of name endings with partnershipType %s and jurisdiction %s",
+      async (partnershipType: PartnershipType, jurisdiction: Jurisdiction) => {
+        const companyProfile = new CompanyProfileBuilder().withSubtype(partnershipType).withJurisdiction(jurisdiction).build();
+        appDevDependencies.companyGateway.feedCompanyProfile(companyProfile.data);
 
-      if (partnershipType === PartnershipType.SLP || partnershipType === PartnershipType.SPFLP) {
-        companyProfile.data.jurisdiction = Jurisdiction.SCOTLAND;
+        const res = await request(app).get(URL);
+
+        expect(res.status).toBe(200);
+
+        const isWelshNameEndingsExpected =
+          (partnershipType === PartnershipType.LP || partnershipType === PartnershipType.PFLP) &&
+          jurisdiction === Jurisdiction.ENGLAND_AND_WALES;
+
+        if (isWelshNameEndingsExpected) {
+          ["Partneriaeth Cyfyngedig", "PC", "P.C."].forEach((text) => {
+            expect(res.text).toContain(text);
+          });
+        }
+        ["Limited Partnership", "LP", "L.P."].forEach((text) => {
+          expect(res.text).toContain(text);
+        });
       }
-
-      if (partnershipType === PartnershipType.PFLP || partnershipType === PartnershipType.SPFLP) {
-        companyProfile.data.subtype = "private-fund-limited-partnership";
-      }
-
-      appDevDependencies.companyGateway.feedCompanyProfile(companyProfile.data);
-
-      const res = await request(app).get(URL + "?lang=cy");
-
-      expect(res.status).toBe(200);
-      expect(countOccurrences(res.text, cyTranslationText.serviceName.updateLimitedPartnershipName)).toBe(2);
-      expect(res.text).toContain(`${expected.title} - ${cyTranslationText.serviceName.updateLimitedPartnershipName} - GOV.UK`);
-      testTranslations(res.text, expected, exclude);
-      expect(res.text).toContain(customerFeedbackUrlMap.updateLimitedPartnershipName);
-      expect(res.text).toContain(BACK_LINK);
-      expect(res.text).toContain('data-event-id="guidance-on-choosing-a-name"');
-
-      expect(res.text).toContain(enTranslationText.buttons.continue);
-    });
+    );
 
     it.each([
-      [PartnershipType.LP, enTranslationText.partnership.namePage, ["privateFund", "scottish"]],
-      [PartnershipType.PFLP, enTranslationText.partnership.namePage.privateFund, ["scottish", "nameEnding"]],
-      [PartnershipType.SLP, enTranslationText.partnership.namePage.scottish, []],
-      [PartnershipType.SPFLP, enTranslationText.partnership.namePage.privateFund.scottish, []]
-    ])("should load the name page with English text", async (partnershipType: PartnershipType, expected, exclude) => {
-      setLocalesEnabled(true);
+      ["api", true],
+      ["company profile", false]
+    ])(
+      "should load the name page with data from the %s when saved data is %s",
+      async (_sourceOfData: string, savedData: boolean) => {
+        let expectedText;
+        if (savedData) {
+          const limitedPartnership = new LimitedPartnershipBuilder()
+            .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
+            .withPartnershipName("TEST LP")
+            .withNameEnding(NameEndingType.LIMITED_PARTNERSHIP)
+            .build();
 
-      if (partnershipType === PartnershipType.SLP || partnershipType === PartnershipType.SPFLP) {
-        companyProfile.data.jurisdiction = Jurisdiction.SCOTLAND;
+          appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
+
+          expectedText = `${limitedPartnership?.data?.partnership_name} (${limitedPartnership?.data?.partnership_number})`;
+        } else {
+          expectedText = `${companyProfile?.data?.companyName} (${companyProfile?.data?.companyNumber})`;
+        }
+
+        const res = await request(app).get(URL);
+
+        expect(res.status).toBe(200);
+        expect(res.text).toContain(expectedText);
       }
-
-      if (partnershipType === PartnershipType.PFLP || partnershipType === PartnershipType.SPFLP) {
-        companyProfile.data.subtype = "private-fund-limited-partnership";
-      }
-
-      appDevDependencies.companyGateway.feedCompanyProfile(companyProfile.data);
-
-      const res = await request(app).get(URL + "?lang=en");
-
-      expect(res.status).toBe(200);
-      expect(countOccurrences(res.text, enTranslationText.serviceName.updateLimitedPartnershipName)).toBe(2);
-      expect(res.text).toContain(`${expected.title} - ${enTranslationText.serviceName.updateLimitedPartnershipName} - GOV.UK`);
-      testTranslations(res.text, expected, exclude);
-      expect(res.text).toContain(customerFeedbackUrlMap.updateLimitedPartnershipName);
-      expect(res.text).toContain(BACK_LINK);
-      expect(res.text).toContain('data-event-id="guidance-on-choosing-a-name"');
-
-      expect(res.text).toContain(enTranslationText.buttons.continue);
-    });
-
-    it("should load the name page with data from api", async () => {
-      const limitedPartnership = new LimitedPartnershipBuilder()
-        .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
-        .withPartnershipName("TEST LP")
-        .withNameEnding(NameEndingType.LIMITED_PARTNERSHIP)
-        .build();
-
-      appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
-
-      const res = await request(app).get(URL);
-
-      expect(res.status).toBe(200);
-      expect(res.text).not.toContain(limitedPartnership?.data?.partnership_name);
-    });
+    );
   });
 
   describe("Post Name Page", () => {

@@ -10,6 +10,8 @@
   {% set partnershipType = "" %}
 {% endif %}
 
+{% set jurisdiction =  props.data.limitedPartnership.data.jurisdiction %}
+
 {% if partnershipType == "LP" %}
   {% set title = i18n.partnership.namePage.title %}
 {% elif partnershipType == "PFLP" %}
@@ -46,6 +48,10 @@
       {% include "includes/csrf_token.njk" %}
 
       {% include "includes/errors.njk" %}
+
+      {% if journeyTypes.isPostTransition %}
+        {% include "includes/proposed-name.njk" %}
+      {% endif %}
 
       <h1 class="govuk-heading-xl">{{ title }}</h1>
 
@@ -88,7 +94,6 @@
 
       <div class="govuk-form-group">
         <fieldset class="govuk-fieldset" aria-describedby="name_ending-hint">
-
           {% include "pages/name/options-with-or-without-welsh.njk" %}
         </fieldset>
       </div>
