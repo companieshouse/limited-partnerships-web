@@ -3,14 +3,24 @@ import app from "../../app";
 
 import { appDevDependencies } from "../../../../../config/dev-dependencies";
 import { countOccurrences, getUrl, setLocalesEnabled, testTranslations } from "../../../utils";
-import { PARTNERSHIP_NAME_URL, WHEN_DID_THE_PARTNERSHIP_NAME_CHANGE_URL } from "../../../../controller/postTransition/url";
+import {
+  PARTNERSHIP_NAME_URL,
+  PARTNERSHIP_NAME_WITH_IDS_URL,
+  WHEN_DID_THE_PARTNERSHIP_NAME_CHANGE_URL
+} from "../../../../controller/postTransition/url";
 import CompanyProfileBuilder from "../../../builder/CompanyProfileBuilder";
-import { Jurisdiction, NameEndingType, PartnershipType } from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
+import {
+  Jurisdiction,
+  NameEndingType,
+  PartnershipKind,
+  PartnershipType
+} from "@companieshouse/api-sdk-node/dist/services/limited-partnerships";
 import LimitedPartnershipBuilder from "../../../builder/LimitedPartnershipBuilder";
 import PostTransitionPageType from "../../../../controller/postTransition/pageType";
 import { customerFeedbackUrlMap } from "../../../../../middlewares/customer-feedback.middleware";
 import { YOUR_COMPANY_URL } from "../../../../../config/constants";
 import { enTranslationText, cyTranslationText } from "../../../../../test/utils/locales";
+import TransactionBuilder from "../../../builder/TransactionBuilder";
 describe("Name Page", () => {
   const URL = getUrl(PARTNERSHIP_NAME_URL);
   const REDIRECT_URL = getUrl(WHEN_DID_THE_PARTNERSHIP_NAME_CHANGE_URL);
@@ -22,6 +32,7 @@ describe("Name Page", () => {
     companyProfile = new CompanyProfileBuilder().build();
     appDevDependencies.companyGateway.feedCompanyProfile(companyProfile.data);
     appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([]);
+    appDevDependencies.transactionGateway.feedTransactions([]);
     appDevDependencies.limitedPartnershipGateway.feedErrors();
     appDevDependencies.limitedPartnershipGateway.setError(false);
   });
@@ -153,18 +164,28 @@ describe("Name Page", () => {
     ])(
       "should load the name page with data from the %s when saved data is %s",
       async (_sourceOfData: string, savedData: boolean) => {
+        let URL;
         let expectedText;
         if (savedData) {
           const limitedPartnership = new LimitedPartnershipBuilder()
             .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
-            .withPartnershipName("TEST LP")
+            .withPartnershipName("SOME NEW name")
             .withNameEnding(NameEndingType.LIMITED_PARTNERSHIP)
             .build();
 
           appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
 
-          expectedText = `${limitedPartnership?.data?.partnership_name} (${limitedPartnership?.data?.partnership_number})`;
+          const transaction = new TransactionBuilder()
+            .withKind(PartnershipKind.UPDATE_PARTNERSHIP_NAME)
+            .withId(appDevDependencies.transactionGateway.submissionId)
+            .build();
+
+          appDevDependencies.transactionGateway.feedTransactions([transaction]);
+
+          URL = getUrl(PARTNERSHIP_NAME_WITH_IDS_URL);
+          expectedText = `${limitedPartnership?.data?.partnership_name?.toUpperCase()} ${limitedPartnership?.data?.name_ending?.toUpperCase()} (${limitedPartnership?.data?.partnership_number})`;
         } else {
+          URL = getUrl(PARTNERSHIP_NAME_URL);
           expectedText = `${companyProfile?.data?.companyName} (${companyProfile?.data?.companyNumber})`;
         }
 
