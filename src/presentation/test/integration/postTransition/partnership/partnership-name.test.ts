@@ -133,11 +133,14 @@ describe("Name Page", () => {
           (partnershipType === PartnershipType.LP || partnershipType === PartnershipType.PFLP) &&
           jurisdiction === Jurisdiction.ENGLAND_AND_WALES;
 
-        if (isWelshNameEndingsExpected) {
-          ["Partneriaeth Cyfyngedig", "PC", "P.C."].forEach((text) => {
-            expect(res.text).toContain(text);
-          });
-        }
+        ["Partneriaeth Cyfyngedig", "PC", "P.C."].forEach((text) => {
+          if (isWelshNameEndingsExpected) {
+            expect(res.text).toContain(`value="${text}"`);
+          } else {
+            expect(res.text).not.toContain(`value="${text}"`);
+          }
+        });
+
         ["Limited Partnership", "LP", "L.P."].forEach((text) => {
           expect(res.text).toContain(text);
         });
