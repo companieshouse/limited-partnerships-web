@@ -238,7 +238,9 @@
           "title": "WELSH - When did the principal place of business address change?"
       },
       "partnershipName" : {
-          "title": "WELSH - When did the name of the partnership change?"
+          "title": "WELSH - When was the decision made to change the partnership name?",
+          "publicInformationLine1":"WELSH - We'll show this date on the public register, in the partnership's filing history.",
+          "dateHint": "WELSH - For example, 27 3 2025. Enter the date the partners agreed to change the name. The name will not officially change until we accept this filing"
       },
       "term" : {
           "title": "WELSH - When did the term change?"

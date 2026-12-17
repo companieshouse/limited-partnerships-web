@@ -13,7 +13,7 @@ runDateOfUpdateTests({
   backLinkUrl: getUrl(PARTNERSHIP_NAME_WITH_IDS_URL),
   pageType: PostTransitionPageType.whenDidThePartnershipNameChange,
   redirectUrl: getUrl(PARTNERSHIP_NAME_CHANGE_CHECK_YOUR_ANSWERS_URL),
-  translateExclude: ["registeredOfficeAddress", "principalPlaceOfBusinessAddress", "term", "generalPartner", "limitedPartner"],
+  translateExclude: ["registeredOfficeAddress", "principalPlaceOfBusinessAddress", "term", "generalPartner", "limitedPartner", "publicInformationLine1", "dateHint"],
   serviceNameTranslationKey: "updateLimitedPartnershipName",
   kind: PartnershipKind.UPDATE_PARTNERSHIP_NAME,
   changeTypeKey: "partnershipName",
