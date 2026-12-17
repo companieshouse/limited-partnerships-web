@@ -238,7 +238,9 @@
             "title": "When did the principal place of business address change?"
         },
         "partnershipName" : {
-            "title": "When did the name of the partnership change?"
+            "title": "When was the decision made to change the partnership name?",
+            "publicInformationLine1": "We'll show this date on the public register, in the partnership's filing history.",
+            "dateHint": "For example, 27 3 2025. Enter the date the partners agreed to change the name. The name will not officially change until we accept this filing"
         },
         "term" : {
             "title": "When did the term change?"

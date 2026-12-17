@@ -22,7 +22,13 @@
 {% endif %}
 
 {% set pageTitle = i18n.dateOfUpdate[props.data.titleKey].title %}
-{% set publicRegisterInformationLine1 = i18n.dateOfUpdate.publicInformationLine1 %}
+{% if props.data.titleKey == "partnershipName" %}
+  {% set publicRegisterInformationLine1 = i18n.dateOfUpdate[props.data.titleKey].publicInformationLine1 %}
+  {% set dateHint = i18n.dateOfUpdate[props.data.titleKey].dateHint %}
+{% else %}
+  {% set publicRegisterInformationLine1 = i18n.dateOfUpdate.publicInformationLine1 %}
+  {% set dateHint = i18n.dateOfUpdate.dateHint %}
+{% endif %}
 
 {% block content %}
   <div class="govuk-grid-row">
@@ -54,7 +60,7 @@
             }
           },
           hint: {
-            text: i18n.dateOfUpdate.dateHint
+            text: dateHint
           },
           items: [
             {
