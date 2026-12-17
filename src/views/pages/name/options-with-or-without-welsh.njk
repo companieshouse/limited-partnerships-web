@@ -32,7 +32,7 @@
 
 {% set hint = i18n.partnership.namePage.nameEndingHint %}
 
-{% if partnershipType == "LP" or partnershipType == "PFLP" %}
+{% if (partnershipType == "LP" or partnershipType == "PFLP") and (not journeyTypes.isPostTransition or jurisdiction == "england-wales") %}
   {% set nameEndingOptionsList = (nameEndingOptionsList.push(
     {
       value: "Partneriaeth Cyfyngedig",
