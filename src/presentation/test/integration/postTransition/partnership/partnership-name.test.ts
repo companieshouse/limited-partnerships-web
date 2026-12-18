@@ -219,14 +219,12 @@ describe("Name Page", () => {
         .post(URL)
         .send({
           pageType: PostTransitionPageType.partnershipName,
-          partnership_name: "a".repeat(158),
+          partnership_name: "a".repeat(157),
           name_ending: NameEndingType.LP
         });
 
-      expect(res.status).toBe(200);
-      expect(res.text).not.toContain(enTranslationText.errorMessages.limitedPartnership.name.nameRequired);
-      expect(res.text).not.toContain(enTranslationText.errorMessages.limitedPartnership.name.nameEndingRequired);
-      expect(res.text).toContain(`${companyProfile?.data?.companyName} (${companyProfile?.data?.companyNumber})`);
+      expect(res.status).toBe(302);
+      expect(res.text).toContain(`Redirecting to ${REDIRECT_URL}`);
     });
 
     it.each([
