@@ -8,7 +8,7 @@ import { DATE_OF_UPDATE_FIELD, EMAIL_REGEX, VALID_CHARACTERS_REGEX } from "../..
 import UIErrors from "../entities/UIErrors";
 import { validateDate } from "./DateValidators";
 import { buildDateOfUpdateErrorMessages } from "./dateOfUpdateErrorMessages";
-import { isWhenDidChangeUpdatePage } from "../../presentation/controller/postTransition/pageType";
+import PostTransitionPageType, { isWhenDidChangeUpdatePage } from "../../presentation/controller/postTransition/pageType";
 import RegistrationPageType from "../../presentation/controller/registration/PageType";
 
 const WELSH_NAME_ENDINGS = new Set([
@@ -40,9 +40,10 @@ class LimitedPartnershipValidator {
   }
 
   private handlePageSpecificValidation(uiErrors: UIErrors): UIErrors {
-    const pageTypeValidatorMap = new Map<RegistrationPageType, () => UIErrors>([
+    const pageTypeValidatorMap = new Map<RegistrationPageType | PostTransitionPageType, () => UIErrors>([
       [RegistrationPageType.partnershipType, () => this.runPartnershipTypeValidation(uiErrors)],
       [RegistrationPageType.partnershipName, () => this.runNameValidation(uiErrors)],
+      [PostTransitionPageType.partnershipName, () => this.runNameValidation(uiErrors)],
       [RegistrationPageType.jurisdiction, () => this.runJurisdictionValidation(uiErrors)],
       [RegistrationPageType.term, () => this.runTermValidation(uiErrors)],
       [RegistrationPageType.email, () => this.runEmailValidation(uiErrors)]

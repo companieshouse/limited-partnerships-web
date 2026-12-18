@@ -198,7 +198,6 @@ describe("Name Page", () => {
   });
 
   describe("Post Name Page", () => {
-
     it("should create a transaction and the first submission", async () => {
       const res = await request(app).post(URL).send({
         pageType: PostTransitionPageType.partnershipName,
@@ -210,17 +209,62 @@ describe("Name Page", () => {
       expect(res.status).toBe(302);
       expect(res.text).toContain(`Redirecting to ${REDIRECT_URL}`);
       expect(appDevDependencies.limitedPartnershipGateway.limitedPartnerships.length).toEqual(1);
-      expect(appDevDependencies.transactionGateway.transactions[0].description).toEqual(enTranslationText.serviceName.updateLimitedPartnershipName);
+      expect(appDevDependencies.transactionGateway.transactions[0].description).toEqual(
+        enTranslationText.serviceName.updateLimitedPartnershipName
+      );
     });
 
-    it("should return validation errors", async () => {
-      const res = await request(app).post(PARTNERSHIP_NAME_URL).send({
-        pageType: PostTransitionPageType.partnershipName
+    it("should not return validation errors when the partnership name + name ending is exactly 160 characters", async () => {
+      const res = await request(app)
+        .post(URL)
+        .send({
+          pageType: PostTransitionPageType.partnershipName,
+          partnership_name: "a".repeat(158),
+          name_ending: NameEndingType.LP
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.text).not.toContain(enTranslationText.errorMessages.limitedPartnership.name.nameRequired);
+      expect(res.text).not.toContain(enTranslationText.errorMessages.limitedPartnership.name.nameEndingRequired);
+      expect(res.text).toContain(`${companyProfile?.data?.companyName} (${companyProfile?.data?.companyNumber})`);
+    });
+
+    it.each([
+      {
+        scenario: "invalid characters",
+        partnershipName: "Invalid_name",
+        nameEnding: NameEndingType.LP,
+        expectedErrorMessage: enTranslationText.errorMessages.limitedPartnership.name.nameInvalid
+      },
+      {
+        scenario: "name and ending exceed 160 characters",
+        partnershipName: "a".repeat(158),
+        nameEnding: NameEndingType.LP,
+        expectedErrorMessage: enTranslationText.errorMessages.limitedPartnership.name.nameLength
+      },
+      {
+        scenario: "no name",
+        partnershipName: "",
+        nameEnding: NameEndingType.LP,
+        expectedErrorMessage: enTranslationText.errorMessages.limitedPartnership.name.nameRequired
+      },
+      {
+        scenario: "no ending",
+        partnershipName: "Valid name",
+        nameEnding: undefined,
+        expectedErrorMessage: enTranslationText.errorMessages.limitedPartnership.name.nameEndingRequired
+      }
+    ])("should show an error for $scenario", async ({ partnershipName, nameEnding, expectedErrorMessage }) => {
+      const res = await request(app).post(URL).send({
+        pageType: PostTransitionPageType.partnershipName,
+        partnership_name: partnershipName,
+        name_ending: nameEnding
       });
 
       expect(res.status).toBe(200);
-      expect(res.text).toContain(enTranslationText.errorMessages.limitedPartnership.name.nameRequired);
-      expect(res.text).toContain(enTranslationText.errorMessages.limitedPartnership.name.nameEndingRequired);
+      expect(res.text).toContain(expectedErrorMessage);
+
+      expect(res.text).toContain(`${companyProfile?.data?.companyName} (${companyProfile?.data?.companyNumber})`);
     });
   });
 });
