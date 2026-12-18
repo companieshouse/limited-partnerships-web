@@ -25,7 +25,9 @@
 {% set whatIsName = i18n.partnership.namePage.whatIsName %}
 {% set nameEnding = i18n.partnership.namePage.nameEnding %} 
 
-{% if not journeyTypes.isPostTransition or
+{% if journeyTypes.isPostTransition and props.data.submittedFormData %}
+  {% set name = props.data.submittedFormData.partnership_name %}
+{% elif not journeyTypes.isPostTransition or
   (journeyTypes.isPostTransition and props.data.submissionId) or props.errors.partnership_name %}
   {% set name = props.data.limitedPartnership.data.partnership_name %}
 {% endif %}
@@ -80,11 +82,6 @@
           hint: {
             text: i18n.partnership.namePage.whatIsNameHint
           },
-          attributes : {
-            required : true,
-            "aria-describedby": "partnership_name-hint",
-            minLength: "1"
-          } if not journeyTypes.isRegistration,
           suffix: {
             text: "Limited Partnership"
           }

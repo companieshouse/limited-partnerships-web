@@ -117,7 +117,7 @@
             "name": {
                 "nameInvalid": "WELSH - Limited partnership name must only include letters a to z, numbers and common special characters such as hyphens, spaces and apostrophes",
                 "nameLength": "WELSH - Partnership name (including name ending) must be 160 characters or less",
-                "nameRequired": "WELSH - Enter the partnership name",
+                "nameRequired": "WELSH - Enter the name of the partnership",
                 "nameEndingRequired": "WELSH - Select the name ending to go on the public record"
             },
             "jurisdiction": {

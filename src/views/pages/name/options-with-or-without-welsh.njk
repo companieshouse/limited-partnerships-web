@@ -4,28 +4,19 @@
       value: "Limited Partnership",
       text: "Limited Partnership",
       id: "name_ending",
-      name: "name_ending",
-      attributes : {
-        required : true
-      } if not journeyTypes.isRegistration
+      name: "name_ending"
     },
     {
       value: "LP",
       text: "LP",
       id: "name_ending-2",
-      name: "name_ending",
-      attributes : {
-        required : true
-      } if not journeyTypes.isRegistration
+      name: "name_ending"
     },
     {
       value: "L.P.",
       text: "L.P.",
       id: "name_ending-3",
-      name: "name_ending",
-      attributes : {
-        required : true
-      } if not journeyTypes.isRegistration
+      name: "name_ending"
     }
   ]
 %}
@@ -38,28 +29,19 @@
       value: "Partneriaeth Cyfyngedig",
       text: "Partneriaeth Cyfyngedig",
       id: "name_ending-4",
-      name: "name_ending",
-      attributes : {
-        required : true
-      } if not journeyTypes.isRegistration
+      name: "name_ending"
     },
     {
       value: "PC",
       text: "PC",
       id: "name_ending-5",
-      name: "name_ending",
-      attributes : {
-        required : true
-      } if not journeyTypes.isRegistration
+      name: "name_ending"
     },
     {
       value: "P.C.",
       text: "P.C.",
       id: "name_ending-6",
-      name: "name_ending",
-      attributes : {
-        required : true
-      } if not journeyTypes.isRegistration
+      name: "name_ending"
     }
   ), nameEndingOptionsList) %}
 
@@ -71,7 +53,9 @@
   classes: "govuk-radios",
   idPrefix: "name_ending",
   name: "name_ending",
-  value: props.data.limitedPartnership.data.name_ending,
+  value: props.data.submittedFormData.name_ending
+  if journeyTypes.isPostTransition and props.data.submittedFormData
+  else props.data.limitedPartnership.data.name_ending,
   fieldset: {
     legend: {
       text: nameEnding,
