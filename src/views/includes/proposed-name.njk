@@ -1,9 +1,13 @@
+{% set captionData = props.data.companyProfileData.data
+  if props.data.companyProfileData
+  else props.data.limitedPartnership.data %}
+
 <span class="govuk-caption-l">
     {% if journeyTypes.isRegistration %}
         {{ props.data.limitedPartnership.data.partnership_name | upper }} {{ props.data.limitedPartnership.data.name_ending | upper }}
     {% elif journeyTypes.isTransition %}
         {{ props.data.limitedPartnership.data.partnership_name | upper }} ({{ props.data.limitedPartnership.data.partnership_number | upper }})
     {% elif journeyTypes.isPostTransition %}
-        {{ props.data.limitedPartnership.data.partnership_name | upper }}{{ " " + (props.data.limitedPartnership.data.name_ending | upper) + " " if props.data.limitedPartnership.data.name_ending else " " }}({{ props.data.limitedPartnership.data.partnership_number | upper }})
+        {{ captionData.partnership_name | upper }}{{ " " + (captionData.name_ending | upper) + " " if captionData.name_ending else " " }}({{ captionData.partnership_number | upper }})
     {% endif %}
 </span>

@@ -122,7 +122,8 @@ class LimitedPartnershipController extends AbstractController {
 
         const errorData = this.makeRenderData(
           limitedPartnership,
-          addressKey ? { [addressKey]: { ...request.body } } : request.body
+          addressKey ? { [addressKey]: { ...request.body } } : request.body,
+          pageType
         );
 
         if (addressKey) {
@@ -148,6 +149,7 @@ class LimitedPartnershipController extends AbstractController {
           partnershipKind,
           addressKey ? { [addressKey]: request.body } : request.body
         );
+
         if (resultLimitedPartnershipCreate.errors) {
           return response.render(
             super.templateName(pageRouting.currentUrl),
@@ -186,6 +188,7 @@ class LimitedPartnershipController extends AbstractController {
   sendPageData(addressKey?: string) {
     return async (request: Request, response: Response, next: NextFunction) => {
       try {
+        this.limitedPartnershipService.setI18n(response.locals.i18n);
         const { tokens, ids } = super.extract(request);
         const pageType = super.extractPageTypeOrThrowError(request, PostTransitionPageType);
         const pageRouting = super.getRouting(postTransitionRouting, pageType, request);
@@ -194,7 +197,8 @@ class LimitedPartnershipController extends AbstractController {
 
         const errorData = this.makeRenderData(
           limitedPartnership,
-          addressKey ? { [addressKey]: { ...request.body } } : request.body
+          addressKey ? { [addressKey]: { ...request.body } } : request.body,
+          pageType
         );
 
         if (addressKey) {
@@ -528,30 +532,46 @@ class LimitedPartnershipController extends AbstractController {
     const { tokens } = super.extract(request);
     const pageType = super.extractPageTypeOrThrowError(request, PostTransitionPageType);
 
-    const resultLimitedPartnershipCreate = await this.limitedPartnershipService.createLimitedPartnership(
+    const submissionData = {
+      partnership_number: limitedPartnership?.data?.partnership_number,
+      partnership_name: limitedPartnership?.data?.partnership_name,
+      partnership_type: limitedPartnership?.data?.partnership_type,
+      jurisdiction: limitedPartnership?.data?.jurisdiction,
+      kind: partnershipKind,
+      ...data
+    };
+
+    if (pageType === PostTransitionPageType.partnershipName) {
+      submissionData.partnership_name = data.partnership_name;
+    }
+
+    return await this.limitedPartnershipService.createLimitedPartnership(
       tokens,
       transactionId,
       pageType,
-      {
-        partnership_number: limitedPartnership?.data?.partnership_number,
-        partnership_name: limitedPartnership?.data?.partnership_name,
-        partnership_type: limitedPartnership?.data?.partnership_type,
-        jurisdiction: limitedPartnership?.data?.jurisdiction,
-        kind: partnershipKind,
-        ...data
-      }
+      submissionData
     );
-
-    return resultLimitedPartnershipCreate;
   }
 
-  private makeRenderData(limitedPartnership: LimitedPartnership, data: Record<string, any>): Record<string, any> | null {
-    return {
-      limitedPartnership: {
-        ...limitedPartnership,
-        data: { ...limitedPartnership.data, ...data }
-      }
+  private makeRenderData(
+    limitedPartnership: LimitedPartnership,
+    data: Record<string, any>,
+    pageType?: PostTransitionPageType
+  ): Record<string, any> {
+    const mergedPartnership = {
+      ...limitedPartnership,
+      data: { ...limitedPartnership.data, ...data }
     };
+
+    if (pageType === PostTransitionPageType.partnershipName) {
+      return {
+        limitedPartnership: mergedPartnership,
+        companyProfileData: limitedPartnership,
+        submittedFormData: data
+      };
+    }
+
+    return { limitedPartnership: mergedPartnership };
   }
 
   private blockIfPflpOrSpflp(partnershipType: PartnershipType, message: string) {
@@ -560,7 +580,7 @@ class LimitedPartnershipController extends AbstractController {
     }
   }
 
-  private validateRedesignateToPflpSelection(request: Request, response: Response){
+  private validateRedesignateToPflpSelection(request: Request, response: Response) {
     const errors = new UIErrors();
 
     if (!request.body.redesignate_to_pflp_apply && !request.body.redesignate_to_pflp_confirm) {
@@ -568,7 +588,10 @@ class LimitedPartnershipController extends AbstractController {
     } else if (!request.body.redesignate_to_pflp_apply) {
       errors.setWebError("redesignate_to_pflp_apply", response.locals.i18n.errorMessages.redesignateToPflpPage.applyRequired);
     } else if (!request.body.redesignate_to_pflp_confirm) {
-      errors.setWebError("redesignate_to_pflp_confirm", response.locals.i18n.errorMessages.redesignateToPflpPage.confirmationRequired);
+      errors.setWebError(
+        "redesignate_to_pflp_confirm",
+        response.locals.i18n.errorMessages.redesignateToPflpPage.confirmationRequired
+      );
     }
 
     return errors;
