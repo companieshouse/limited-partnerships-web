@@ -1,5 +1,14 @@
 {% if (partnershipType == "LP") or (partnershipType == "SLP") %}
 
+  <style>
+    .currency-autocomplete .autocomplete__wrapper {
+      max-width: 20.5em;
+    }
+    .currency-autocomplete .autocomplete__menu {
+      max-height: 170px;
+    }
+  </style>
+
   <input type="hidden" name="partnershipType" value="{{ partnershipType }}">
 
   {% set title = i18n.partner.capitalContribution.title %}
@@ -36,13 +45,19 @@
   {% set currencyList = SET_CURRENCIES_DROPDOWN(i18n, currencyField) %}
   {% set currencySelected = (currencyList | selectattr("selected") | first).text or contribution_currency_type %}
 
-  <div>
+  <div class="currency-autocomplete"
+       data-no-results="{{ i18n.partner.capitalContribution.autocomplete.noResults }}"
+       data-status-no-results="{{ i18n.partner.capitalContribution.autocomplete.statusNoResults }}"
+       data-query-too-short="{{ i18n.partner.capitalContribution.autocomplete.queryTooShort }}"
+       data-selected-option="{{ i18n.partner.capitalContribution.autocomplete.selectedOption }}"
+       data-one-result="{{ i18n.partner.capitalContribution.autocomplete.oneResult }}"
+       data-many-results="{{ i18n.partner.capitalContribution.autocomplete.manyResults }}"
+       data-assistive-hint="{{ i18n.partner.capitalContribution.autocomplete.assistiveHint }}">
     {{ govukInput({
       id: "contribution_currency_type",
       name: "contribution_currency_type",
       type: "text",
       classes: "govuk-input--width-20",
-      describedBy: "currency-hint",
       label: {
         text: i18n.partner.capitalContribution.currencyTypeLabel,
         classes: "govuk-label--m",
@@ -65,6 +80,60 @@
       {% endfor %}
     </datalist>
   </div>
+
+  <script src="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.js"></script>
+  <script>
+    (function () {
+      var input = document.getElementById("contribution_currency_type");
+      var describedBy = input.getAttribute("aria-describedby");
+      var options = Array.from(document.querySelectorAll("#currencies option"), function (option) {
+        return option.value;
+      });
+      var container = document.createElement("div");
+      var messages = input.closest(".currency-autocomplete").dataset;
+      var format = function (message, values) {
+        return message.replace(/\{(option|position|count|selected)\}/g, function (match, key) {
+          return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : match;
+        });
+      };
+
+      accessibleAutocomplete({
+        element: container,
+        id: input.id,
+        name: input.name,
+        source: options,
+        defaultValue: input.value,
+        placeholder: input.placeholder,
+        displayMenu: "overlay",
+        minLength: 1,
+        showAllValues: false,
+        autoselect: false,
+        confirmOnBlur: false,
+        inputClasses: input.className,
+        tNoResults: function () { return messages.noResults; },
+        tStatusNoResults: function () { return messages.statusNoResults; },
+        tStatusQueryTooShort: function () { return messages.queryTooShort; },
+        tStatusSelectedOption: function (option, count, index) {
+          return format(messages.selectedOption, { option: option, position: index + 1, count: count });
+        },
+        tStatusResults: function (count, selected) {
+          return format(count === 1 ? messages.oneResult : messages.manyResults, {
+            count: count,
+            selected: selected
+          });
+        },
+        tAssistiveHint: function () { return messages.assistiveHint; }
+      });
+
+      input.replaceWith(container);
+      if (describedBy) {
+        document.getElementById("contribution_currency_type").setAttribute(
+          "aria-describedby",
+          describedBy + " contribution_currency_type__assistiveHint"
+        );
+      }
+    })();
+  </script>
 
   {{ govukInput({
     label: {

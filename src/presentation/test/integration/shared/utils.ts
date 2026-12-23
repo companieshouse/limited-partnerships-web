@@ -19,8 +19,13 @@ const getCapitalContributionTexts = (translationText: Record<string, any>): stri
 
 export const expectCapitalContributionSectionShown = (html: string, translationText: Record<string, any>): void => {
   getCapitalContributionTexts(translationText).forEach((text) => expect(html).toContain(text));
+  expect(html).toContain('href="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.css"');
+  expect(html).toContain('src="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.js"');
+  expect(html).toMatch(/<input\b(?=[^>]*id="contribution_currency_type")(?=[^>]*name="contribution_currency_type")(?=[^>]*list="currencies")[^>]*>/);
+  expect(html).toContain('<datalist id="currencies">');
 };
 
 export const expectCapitalContributionSectionHidden = (html: string, translationText: Record<string, any>): void => {
   getCapitalContributionTexts(translationText).forEach((text) => expect(html).not.toContain(text));
+  expect(html).not.toContain("/limited-partnerships/assets/accessible-autocomplete/");
 };

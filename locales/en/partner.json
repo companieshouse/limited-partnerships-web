@@ -84,7 +84,16 @@
             "shares" : "Shares or interests in other partnerships",
             "servicesOrGoods" : "Services or goods",
             "anyOtherAsset" : "Any other asset",
-            "searchPlaceholder": "Select currency"
+            "searchPlaceholder": "Select currency",
+            "autocomplete": {
+                "noResults": "No results found",
+                "statusNoResults": "No search results",
+                "queryTooShort": "Type in 1 or more characters for results",
+                "selectedOption": "{option} {position} of {count} is highlighted",
+                "oneResult": "1 result is available. {selected}",
+                "manyResults": "{count} results are available. {selected}",
+                "assistiveHint": "When autocomplete results are available use up and down arrows to review and enter to select. Touch device users, explore by touch or with swipe gestures."
+            }
         },
         "ceaseDate" : {
             "dateHint": "For example, 27 3 2025",

@@ -5,6 +5,13 @@
 {% set publicRegisterInformationLine1 = i18n.partner.addOrUpdatePartnerLegalEntityPage.publicRegisterLine1 %}
 {% set partnershipType = props.data.limitedPartnership.data.partnership_type %}
 
+{% block head %}
+  {{ super() }}
+  {% if partnershipType == "LP" or partnershipType == "SLP" %}
+    <link rel="stylesheet" href="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.css">
+  {% endif %}
+{% endblock %}
+
 {% if props.data.limitedPartner.data["date_effective_from-year"] %}
   {# And this covers the scenario when date validation fails and the page reloads #}
   {% set date_effective_from_year = props.data.limitedPartner.data["date_effective_from-year"] %}

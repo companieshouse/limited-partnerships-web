@@ -5,6 +5,13 @@
 {% set publicRegisterInformationLine2 = i18n.partner.addPartnerPersonPage.publicRegisterLine2 %}
 {% set partnershipType = props.data.limitedPartnership.data.partnership_type %}
 
+{% block head %}
+  {{ super() }}
+  {% if partnershipType == "LP" or partnershipType == "SLP" %}
+    <link rel="stylesheet" href="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.css">
+  {% endif %}
+{% endblock %}
+
 {% if props.data.limitedPartner.data["date_of_birth-year"] or props.data.limitedPartner.data["date_of_birth-month"] or props.data.limitedPartner.data["date_of_birth-day"] %}
   {# And this covers the scenario when date validation fails and the page reloads #}
   {% set date_of_birth_year = props.data.limitedPartner.data["date_of_birth-year"] %}

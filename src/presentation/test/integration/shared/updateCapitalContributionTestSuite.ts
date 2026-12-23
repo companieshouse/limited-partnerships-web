@@ -23,6 +23,35 @@ export const runUpdateCapitalContributionTests = ({
   isPerson
 }: UpdateCapitalContributionTestConfig): void => {
   describe("when re-rendering after a validation error", () => {
+    it("preserves an invalid currency entered by the user", async () => {
+      const builder = new LimitedPartnerBuilder()
+        .withId(appDevDependencies.limitedPartnerGateway.limitedPartnerId)
+        .withAppointmentId("AP123456")
+        .withContributionCurrencyType("GBP")
+        .withContributionCurrencyValue("1000.00")
+        .withContributionSubtypes(["MONEY"]);
+      if (isPerson) {
+        builder.isPerson();
+      } else {
+        builder.isLegalEntity();
+      }
+      appDevDependencies.limitedPartnerGateway.feedLimitedPartners([builder.build()]);
+
+      const res = await request(app)
+        .post(url)
+        .send({
+          pageType,
+          partnershipType: PartnershipType.LP,
+          contribution_currency_type: "Invalid currency",
+          contribution_currency_value: "1000.00",
+          contribution_sub_types: ["MONEY"]
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(toEscapedHtml(enTranslationText.errorMessages.capitalContribution.invalidCurrency));
+      expect(res.text).toMatch(/<input\b(?=[^>]*id="contribution_currency_type")(?=[^>]*value="Invalid currency")[^>]*>/);
+    });
+
     it.each([
       ["no selection", undefined, false],
       ["a different selection", "SHARES", true]
