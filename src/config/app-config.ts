@@ -92,6 +92,10 @@ export const appConfig = (app: express.Application) => {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
   app.use(trimBodyMiddleware);
+  app.use(
+    `${config.BASE_URL}/assets/accessible-autocomplete`,
+    express.static(path.join(__dirname, "../../node_modules/accessible-autocomplete/dist"))
+  );
   app.use(cookieParser(config.COOKIE_SECRET));
 
   app.set("view engine", "njk");

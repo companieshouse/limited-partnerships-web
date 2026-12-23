@@ -4,9 +4,23 @@
 
 {% set sicCodesList = SET_SIC_CODES_LIST(i18n) %}
 
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.css">
+{% endblock %}
+
 {% block content %}
 
 <style>
+  .sic-autocomplete .autocomplete__wrapper {
+    max-width: 20.5em;
+  }
+
+  .govuk-inset-text .autocomplete__menu {
+    max-height: 170px;
+    background-color: #fff;
+  }
+
   button.govuk-link {
     background: none;
     border: none;
@@ -68,44 +82,26 @@
 
         {% if props.data.isShowingAddSection %}
           <div class="govuk-inset-text">
-            <div class="govuk-form-group govuk-!-margin-bottom-6">
-              <label class="govuk-label govuk-label--m" for="sic-code-input">
-                {{ i18n.sicCodes.addTitle }}
-              </label>
+            {% set sicCodeItems = [{ value: "", text: i18n.sicCodes.searchPlaceholder, selected: true, disabled: true }] %}
+            {% for sic in sicCodesList %}
+              {% set sicCodeText = sic.code + ", " + sic.description %}
+              {% set sicCodeItems = (sicCodeItems.push({ value: sicCodeText, text: sicCodeText }), sicCodeItems) %}
+            {% endfor %}
 
-              <div id="sic-hint" class="govuk-hint">
-                {{ i18n.sicCodes.addHint }}
-              </div>
-
-              <div class="govuk-form-group govuk-form-group--error">
-                {% if props.errors.sic_codes %}
-                  <span class="govuk-error-message">
-                    {{ props.errors.sic_codes.text }}
-                  </span>
-                {% endif %}
-              </div>
-
-              {{ govukInput({
-                id: "sic-code-input",
+            <div class="sic-autocomplete">
+              {{ govukSelect({
+                id: "sic_codes",
                 name: "codeToAdd",
-                type: "text",
-                classes: "govuk-!-width-full",
-                describedBy: "sic-hint",
+                classes: "govuk-input--width-20",
+                formGroup: { classes: "govuk-!-margin-bottom-6" },
                 label: {
                   text: i18n.sicCodes.addTitle,
-                  classes: "govuk-visually-hidden"
+                  classes: "govuk-label--m"
                 },
-                attributes: {
-                  placeholder: i18n.sicCodes.searchPlaceholder,
-                  list: "sic-codes"
-                }
+                hint: { text: i18n.sicCodes.addHint },
+                errorMessage: props.errors.sic_codes if props.errors.sic_codes,
+                items: sicCodeItems
               }) }}
-
-              <datalist id="sic-codes">
-                {% for sic in sicCodesList %}
-                  <option value="{{ sic.code }}, {{sic.description}}" label="{{ sic.description }}"></option>
-                {% endfor %}
-              </datalist>
             </div>
 
             {{ govukButton({
@@ -139,4 +135,23 @@
       </form>    
     </div>
   </div>
+{% endblock %}
+
+{% block bodyEnd %}
+  {{ super() }}
+  {% if props.data.isShowingAddSection %}
+    <script src="/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.js"></script>
+    <script>
+      accessibleAutocomplete.enhanceSelectElement({
+        selectElement: document.getElementById("sic_codes"),
+        defaultValue: "",
+        displayMenu: "overlay",
+        minLength: 1,
+        showAllValues: false,
+        autoselect: false,
+        inputClasses: "govuk-input govuk-input--width-20{% if props.errors.sic_codes %} govuk-input--error{% endif %}",
+        hintClasses: "govuk-input govuk-input--width-20"
+      });
+    </script>
+  {% endif %}
 {% endblock %}

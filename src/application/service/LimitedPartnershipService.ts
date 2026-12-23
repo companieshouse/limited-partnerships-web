@@ -33,8 +33,12 @@ class LimitedPartnershipService {
     return this.limitedPartnershipValidator.set(data, this.i18n).runValidation();
   }
 
-  runAddSicCodeValidation(sicCodes: Array<{ code: string; description: string }>, sicCode: string): UIErrors {
-    return this.sicCodesValidator.addSicCode(sicCodes, sicCode, this.i18n);
+  runAddSicCodeValidation(
+    sicCodes: Array<{ code: string; description: string }>,
+    sicCode: string,
+    i18n: Record<string, any>
+  ): UIErrors {
+    return this.sicCodesValidator.addSicCode(sicCodes, sicCode, i18n);
   }
 
   async createLimitedPartnership(

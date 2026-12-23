@@ -12,6 +12,7 @@ import RegistrationPageType from "../../../../controller/registration/PageType";
 import LimitedPartnershipBuilder from "../../../builder/LimitedPartnershipBuilder";
 import GeneralPartnerBuilder from "../../../builder/GeneralPartnerBuilder";
 import { enTranslationText, cyTranslationText } from "../../../../../test/utils/locales";
+
 describe("Sic Codes", () => {
   const URL = getUrl(SIC_URL);
   const REDIRECT_URL = getUrl(GENERAL_PARTNERS_URL);
@@ -31,6 +32,21 @@ describe("Sic Codes", () => {
 
   describe("Get Sic Codes Page", () => {
     describe("should load page", () => {
+      it("loads the autocomplete assets referenced by the page", async () => {
+        const page = await request(app).get(URL);
+        const cssPath = "/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.css";
+        const jsPath = "/limited-partnerships/assets/accessible-autocomplete/accessible-autocomplete.min.js";
+
+        expect(page.text).toContain(`href="${cssPath}"`);
+        expect(page.text).toContain(`src="${jsPath}"`);
+        const css = await request(app).get(cssPath);
+        const js = await request(app).get(jsPath);
+        expect(css.status).toBe(200);
+        expect(css.headers["content-type"]).toContain("text/css");
+        expect(js.status).toBe(200);
+        expect(js.headers["content-type"]).toContain("javascript");
+      });
+
       it("should load the page with English text", async () => {
         const res = await request(app).get(URL + "?lang=en");
 
@@ -38,6 +54,10 @@ describe("Sic Codes", () => {
         testTranslations(res.text, enTranslationText.sicCodes, ["removeButton"]);
         expect(res.text).toContain(`${enTranslationText.sicCodes.title} - ${enTranslationText.serviceRegistration} - GOV.UK`);
         expect(res.text).not.toContain("WELSH -");
+        expect(res.text).toContain('id="sic_codes" name="codeToAdd"');
+        expect(res.text).toContain('value="01110, Growing of cereals (except rice), leguminous crops and oil seeds"');
+        expect(res.text).toContain("accessibleAutocomplete.enhanceSelectElement");
+        expect(res.text).toContain('inputClasses: "govuk-input govuk-input--width-20"');
       });
 
       it("should load the page with Welsh text", async () => {
@@ -162,6 +182,42 @@ describe("Sic Codes", () => {
   });
 
   describe("Post Add sic codes", () => {
+    it.each([
+      ["en", enTranslationText],
+      ["cy", cyTranslationText]
+    ])("validates an invalid code in %s language", async (lang, translations) => {
+      setLocalesEnabled(true);
+      appDevDependencies.limitedPartnershipService.setI18n({ sicCodes: enTranslationText.sicCodes });
+
+      const res = await request(app)
+        .post(URL + `?lang=${lang}`)
+        .send({
+          pageType: RegistrationPageType.sic,
+          codeToAdd: "12345",
+          action_add: "true"
+        });
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(translations.errorMessages.sicCodes.sicCodeInvalid);
+      expect(appDevDependencies.cacheRepository.getData()).toEqual({});
+    });
+
+    it("shows a validation error when no SIC code is submitted", async () => {
+      appDevDependencies.limitedPartnershipService.setI18n({});
+
+      const res = await request(app).post(URL).send({
+        pageType: RegistrationPageType.sic,
+        action_add: "true"
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.text).toContain(enTranslationText.errorMessages.sicCodes.sicCodeInvalid);
+      expect(res.text).toContain('href="#sic_codes"');
+      expect(res.text).toContain('id="sic_codes-error"');
+      expect(res.text).toContain('aria-describedby="sic_codes-hint sic_codes-error"');
+      expect(appDevDependencies.cacheRepository.getData()).toEqual({});
+    });
+
     it("should add a sic code to the list", async () => {
       const cacheData = {
         [appDevDependencies.transactionGateway.transactionId]: {
@@ -205,8 +261,8 @@ describe("Sic Codes", () => {
 
       expect(res.status).toBe(200);
 
-      // 3 occurrences of 01110, one in the added list, one in the remove button value and one in the option list
-      expect(countOccurrences(res.text, "01110")).toBe(3);
+      // The selected code appears in the list and remove button, and in both the value and text of its select option.
+      expect(countOccurrences(res.text, "01110")).toBe(4);
       expect(res.text).toContain(enTranslationText.errorMessages.sicCodes.sicCodeDuplicate);
     });
 
@@ -333,8 +389,13 @@ describe("Sic Codes", () => {
 
       expect(res.status).toBe(200);
 
-      expect(countOccurrences(res.text, "01110")).toBe(1);
+      expect(countOccurrences(res.text, "01110")).toBe(2);
       expect(res.text).toContain("01120");
+      expect(appDevDependencies.cacheRepository.getData()).toEqual({
+        [appDevDependencies.transactionGateway.transactionId]: {
+          sicCodes: [{ code: "01120", description: "Growing of rice" }]
+        }
+      });
     });
   });
 

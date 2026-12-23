@@ -635,7 +635,8 @@ class LimitedPartnershipController extends PartnershipController {
 
       let sicCodes: SicCode[] = cacheById?.[SIC_CODES_CACHE_KEY] ?? [];
 
-      const code = request.body.codeToAdd.split(",")[0].trim();
+      const codeToAdd = request.body.codeToAdd;
+      const code = typeof codeToAdd === "string" ? codeToAdd.split(",")[0].trim() : "";
       const description = response.locals.i18n.sicCodes.condensedSicCodes[code];
 
       const sicCode: SicCode = {
@@ -645,7 +646,11 @@ class LimitedPartnershipController extends PartnershipController {
 
       let isShowingAddSection = this.isShowingAddSection(sicCodes);
 
-      const uiErrors = this.limitedPartnershipService.runAddSicCodeValidation(sicCodes, sicCode.code);
+      const uiErrors = this.limitedPartnershipService.runAddSicCodeValidation(
+        sicCodes,
+        sicCode.code,
+        response.locals.i18n
+      );
 
       if (uiErrors.hasErrors()) {
         response.render(

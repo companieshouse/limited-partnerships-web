@@ -38,6 +38,7 @@
     "@companieshouse/node-session-handler": "^5.2.24",
     "@companieshouse/structured-logging-node": "^2.0.16",
     "@companieshouse/web-security-node": "^4.4.35",
+    "accessible-autocomplete": "3.0.2",
     "cookie-parser": "^1.4.7",
     "escape-html": "^1.0.3",
     "express": "^5.2.1",
