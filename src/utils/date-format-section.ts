@@ -67,12 +67,17 @@ export const setDateEffectiveFromSection = (partner: Record<string, any>, type: 
   } : null;
 };
 
-export const setDateOfUpdateSection = (props: Record<string, any>, i18n: Record<string, any>, dateChangeUrl: string) => {
+export const setDateOfUpdateSection = (
+  props: Record<string, any>,
+  i18n: Record<string, any>,
+  dateChangeUrl: string,
+  pageSpecificText?: string
+) => {
   const dateOfUpdate = props.data.limitedPartnership?.data?.date_of_update ?? props.data.partner?.data?.date_of_update;
 
   return {
     key: {
-      text: i18n.checkYourAnswersPage.update.dateOfChange
+      text: pageSpecificText ?? i18n.checkYourAnswersPage.update.dateOfChange
     },
     value: {
       text: formatDate(dateOfUpdate, i18n)

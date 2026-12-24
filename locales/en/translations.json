@@ -90,11 +90,17 @@
             }
         },
          "update": {
+            "name": {
+                "currentName": "Current name",
+                "newName": "New name",
+                "dateNameChangeAgreed": "Date the name change was agreed"
+            },
             "title" : "Check your answers before submitting this update",
             "dateOfChange" : "Date of change",
             "printWarning": "Print or save this page before you submit the filing, for your own records.",
             "printMessage": "Print or save this page for your records.",
             "information": "We will not send you or the partnership a copy of this information.",
+            "leaveThisPage": "If you leave this page, your answers will be saved. We'll give you the option to continue with this filing when you next sign in to this service.",
             "notUpdated": "Not updated"
         },
         "psc": {

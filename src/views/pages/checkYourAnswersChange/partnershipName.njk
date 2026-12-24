@@ -7,7 +7,15 @@
     rows: [
         {
             key: {
-                text: i18n.checkYourAnswersPage.headingName
+                text: i18n.checkYourAnswersPage.update.name.currentName
+            },
+            value: {
+                text: props.data.companyProfile.limitedPartnership.data.partnership_name
+            }
+        },
+        {
+            key: {
+                text: i18n.checkYourAnswersPage.update.name.newName
             },
             value: {
                 text: fullName
@@ -23,7 +31,9 @@
                 ]
             }
         },
+
         
-        SET_DATE_OF_UPDATE_SECTION(props, i18n, dateChangeUrl)
+        SET_DATE_OF_UPDATE_SECTION(props, i18n, dateChangeUrl, i18n.checkYourAnswersPage.update.name.dateNameChangeAgreed)
     ]
-}) }}  
+}) }}
+ 
