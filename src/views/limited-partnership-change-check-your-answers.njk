@@ -27,11 +27,21 @@
 
         <p class="govuk-body">{{ i18n.checkYourAnswersPage.update.information }}</p>
 
+        {% if props.data.pageKey == "partnershipName" %}
+          {{ govukInsetText({
+            html: i18n.checkYourAnswersPage.update.leaveThisPage
+          }) }}
+
+          {% set buttonText = i18n.checkYourAnswersPage.payment %}
+        {% else %}
+          {% set buttonText = i18n.buttons.submit %}
+        {% endif %}
+
         <p class="govuk-body govuk-!-font-size-20 check-your-answers-javascript-disabled-text-style">{{ i18n.print.buttonTextNoJs }}</p>
 
         <div class="govuk-button-group">
           {{ govukButton({
-            text: i18n.buttons.submit,
+            text: buttonText,
             attributes: {
               "id": "submit",
               "data-event-id": props.pageType + "-submit-button"

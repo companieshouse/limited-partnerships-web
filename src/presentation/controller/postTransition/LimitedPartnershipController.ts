@@ -300,9 +300,17 @@ class LimitedPartnershipController extends AbstractController {
 
         const limitedPartnership = await this.getLimitedPartnership(ids, tokens);
 
+        const companyProfile =
+          pageType === PostTransitionPageType.partnershipNameChangeCheckYourAnswers
+            ? await this.companyService.buildLimitedPartnershipFromCompanyProfile(tokens, ids.companyId)
+            : undefined;
+
         const cache = this.cacheService.getDataFromCache(request.signedCookies);
 
-        response.render(CHANGE_CHECK_YOUR_ANSWERS_TEMPLATE, super.makeProps(pageRouting, { limitedPartnership, cache }, null));
+        response.render(
+          CHANGE_CHECK_YOUR_ANSWERS_TEMPLATE,
+          super.makeProps(pageRouting, { limitedPartnership, cache, companyProfile }, null)
+        );
       } catch (error) {
         next(error);
       }

@@ -2,7 +2,7 @@ import request from "supertest";
 
 import app from "../../../app";
 import { appDevDependencies } from "../../../../../../config/dev-dependencies";
-import { countOccurrences, getUrl, setLocalesEnabled } from "../../../../utils";
+import { countOccurrences, getUrl, setLocalesEnabled, testTranslations } from "../../../../utils";
 
 import { PARTNERSHIP_NAME_CHANGE_CHECK_YOUR_ANSWERS_URL } from "../../../../../controller/postTransition/url";
 import CompanyProfileBuilder from "../../../../builder/CompanyProfileBuilder";
@@ -16,14 +16,17 @@ describe("Partnership name check your answers page", () => {
   const URL = getUrl(PARTNERSHIP_NAME_CHANGE_CHECK_YOUR_ANSWERS_URL);
   const PAYMENT_LINK_JOURNEY = "https://api-test-payments.chs.local:4001";
 
+  let companyProfile: any;
+  let limitedPartnership: any;
+
   beforeEach(() => {
     appDevDependencies.companyGateway.setError(false);
     appDevDependencies.cacheRepository.feedCache(null);
 
-    const companyProfile = new CompanyProfileBuilder().build();
+    companyProfile = new CompanyProfileBuilder().build();
     appDevDependencies.companyGateway.feedCompanyProfile(companyProfile.data);
 
-    const limitedPartnership = new LimitedPartnershipBuilder()
+    limitedPartnership = new LimitedPartnershipBuilder()
       .withId(appDevDependencies.limitedPartnershipGateway.submissionId)
       .build();
     appDevDependencies.limitedPartnershipGateway.feedLimitedPartnerships([limitedPartnership]);
@@ -33,36 +36,37 @@ describe("Partnership name check your answers page", () => {
   });
 
   describe("GET partnership name check your answers page", () => {
-    it("should load partnership name check your answers page with english text", async () => {
+    it.each([
+      ["en", enTranslationText],
+      ["cy", cyTranslationText]
+    ])("should load partnership name check your answers page with %s text", async (lang, translationText) => {
       setLocalesEnabled(true);
-      const res = await request(app).get(URL + "?lang=en");
+      const res = await request(app).get(URL + `?lang=${lang}`);
 
       expect(res.status).toBe(200);
-      expect(res.text).toContain(`${enTranslationText.checkYourAnswersPage.update.title}`);
-      expect(res.text).toContain(enTranslationText.print.buttonText);
-      expect(res.text).toContain(enTranslationText.print.buttonTextNoJs);
-      expect(res.text).not.toContain("WELSH -");
-      expect(countOccurrences(res.text, enTranslationText.serviceName.updateLimitedPartnershipName)).toBe(2);
+      expect(res.text).toContain(`${translationText.checkYourAnswersPage.update.title}`);
+      expect(res.text).toContain(translationText.print.buttonText);
+      expect(res.text).toContain(translationText.print.buttonTextNoJs);
+      if (lang === "en") {
+        expect(res.text).not.toContain("WELSH -");
+      } else {
+        expect(res.text).toContain("WELSH -");
+      }
+      expect(countOccurrences(res.text, translationText.serviceName.updateLimitedPartnershipName)).toBe(2);
 
       //  change links should retain the lang query parameter
-      expect(res.text).toContain(`${PARTNERSHIP_NAME_TEMPLATE}?lang=en`);
-      expect(res.text).toContain(`${WHEN_DID_THE_PARTNERSHIP_NAME_CHANGE_TEMPLATE}?lang=en`);
-    });
+      expect(res.text).toContain(`${PARTNERSHIP_NAME_TEMPLATE}?lang=${lang}`);
+      expect(res.text).toContain(`${WHEN_DID_THE_PARTNERSHIP_NAME_CHANGE_TEMPLATE}?lang=${lang}`);
 
-    it("should load partnership name check your answers page with welsh text", async () => {
-      setLocalesEnabled(true);
-      const res = await request(app).get(URL + "?lang=cy");
+      // should contain correct button text
+      expect(res.text).toContain(translationText.checkYourAnswersPage.payment);
 
-      expect(res.status).toBe(200);
-      expect(res.text).toContain(`${cyTranslationText.checkYourAnswersPage.update.title}`);
-      expect(res.text).toContain(cyTranslationText.print.buttonText);
-      expect(res.text).toContain(cyTranslationText.print.buttonTextNoJs);
-      expect(res.text).toContain("WELSH -");
-      expect(countOccurrences(res.text, cyTranslationText.serviceName.updateLimitedPartnershipName)).toBe(2);
+      const partnershipName = `${limitedPartnership.data.partnership_name.toUpperCase()} ${limitedPartnership.data.name_ending.toUpperCase()}`;
+      expect(res.text).toContain(companyProfile.data.companyName);
+      expect(res.text).toContain(partnershipName);
+      expect(res.text).toContain(`${partnershipName} (${limitedPartnership.data.partnership_number})`);
 
-      //  change links should retain the lang query parameter
-      expect(res.text).toContain(`${PARTNERSHIP_NAME_TEMPLATE}?lang=cy`);
-      expect(res.text).toContain(`${WHEN_DID_THE_PARTNERSHIP_NAME_CHANGE_TEMPLATE}?lang=cy`);
+      testTranslations(res.text, translationText.checkYourAnswersPage.update.name, []);
     });
   });
 
